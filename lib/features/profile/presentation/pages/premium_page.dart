@@ -257,14 +257,8 @@ class _PremiumHeroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final benefits = [
-      AppText.get(context, key: 'premium_benefit_sessions', fallback: 'Every recovery session'),
-      AppText.get(context, key: 'premium_benefit_programs', fallback: 'All guided programs'),
-      AppText.get(context, key: 'premium_benefit_quick_fix', fallback: 'Full Quick Fix recommendations'),
-      AppText.get(context, key: 'premium_benefit_insights', fallback: 'Insights, history and saved sessions'),
-    ];
     return Container(
-      padding: const EdgeInsets.fromLTRB(22, 24, 22, 25),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
       decoration: BoxDecoration(
         borderRadius: const BorderRadius.only(
           topLeft: Radius.circular(36),
@@ -287,12 +281,12 @@ class _PremiumHeroCard extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 32),
                 child: SizedBox(
-                  width: 128,
-                  height: 128,
+                  width: 54,
+                  height: 54,
                   child: const Icon(
                     Icons.workspace_premium_rounded,
                     color: Color(0xFFFFD58A),
-                    size: 108,
+                    size: 48,
                   ),
                 ),
               ),
@@ -329,32 +323,7 @@ class _PremiumHeroCard extends StatelessWidget {
               height: 1.4,
             ),
           ),
-          const SizedBox(height: 21),
-          Divider(color: Colors.white.withValues(alpha: 0.19), height: 1),
-          const SizedBox(height: 11),
-          ...benefits.map((benefit) => Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Row(
-              children: [
-                const Icon(
-                  Icons.check_circle_rounded,
-                  color: Color(0xFF9AE7D3),
-                  size: 19,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    benefit,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 13,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          )),
+
         ],
       ),
     );
@@ -385,6 +354,17 @@ class _PremiumPurchaseCard extends StatelessWidget {
     final t = AppText.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
+    final benefits = [
+      AppText.get(context, key: 'premium_benefit_sessions', fallback: 'Every recovery session'),
+      AppText.get(context, key: 'premium_benefit_programs', fallback: 'All guided programs'),
+      AppText.get(context, key: 'premium_benefit_quick_fix', fallback: 'Full Quick Fix recommendations'),
+      AppText.get(context, key: 'premium_benefit_insights', fallback: 'Insights, history and saved sessions'),
+    ];
+    final product = billingState.selectedProduct;
+    const campaign = bool.fromEnvironment('DESK_LAUNCH_OFFER_ENABLED');
+    final showDiscount = campaign && !hasCoreAccess &&
+        product != null && product.currencyCode == 'EUR' &&
+        (product.rawPrice - 24.99).abs() < 0.001;
     final price = billingState.selectedProduct?.price ??
         t.get(
           'premium_product_price_unavailable',
@@ -427,6 +407,7 @@ class _PremiumPurchaseCard extends StatelessWidget {
           _PurchaseHeader(
             hasCoreAccess: hasCoreAccess,
             price: price,
+            showDiscount: showDiscount,
           ),
           const SizedBox(height: 10),
           Text(
@@ -443,6 +424,31 @@ class _PremiumPurchaseCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           const _PlanSignalLine(),
+          const SizedBox(height: 10),
+          ...benefits.map((benefit) => Padding(
+            padding: const EdgeInsets.symmetric(vertical: 5),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.check_circle_rounded,
+                  color: colors.primary,
+                  size: 19,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    benefit,
+                    style: TextStyle(
+                      color: colors.onSurface,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          )),
+
           const SizedBox(height: 10),
           _PrimaryPurchaseButton(
             hasCoreAccess: hasCoreAccess,
@@ -481,10 +487,12 @@ class _PurchaseHeader extends StatelessWidget {
   const _PurchaseHeader({
     required this.hasCoreAccess,
     required this.price,
+    required this.showDiscount,
   });
 
   final bool hasCoreAccess;
   final String price;
+  final bool showDiscount;
 
   @override
   Widget build(BuildContext context) {
@@ -533,9 +541,22 @@ class _PurchaseHeader extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 7),
+            if (showDiscount)
+              Wrap(
+                spacing: 12,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(AppText.get(context, key: 'premium_previous_price', fallback: '€30.00'),
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: colors.onSurfaceVariant, decoration: TextDecoration.lineThrough)),
+                  Text(AppText.get(context, key: 'premium_discount_17', fallback: '17% off'),
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: colors.primary, fontWeight: FontWeight.w800)),
+                ],
+              ),
             Text(
               price,
-              style: theme.textTheme.headlineSmall?.copyWith(
+              style: theme.textTheme.displayMedium?.copyWith(
                 color: colors.primary,
                 fontWeight: FontWeight.w900,
                 letterSpacing: -0.4,

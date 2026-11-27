@@ -234,6 +234,7 @@ class SupabaseSessionsRepository implements SessionsRepository {
       voiceScript: row.voiceScript,
       voiceScriptDe: row.voiceScriptDe,
       voiceAudioUrl: row.voiceAudioUrl,
+      voiceAudioUrlDe: row.voiceAudioUrlDe,
       isAssessmentStep: row.isAssessmentStep,
       isRetestStep: row.isRetestStep,
     );
@@ -703,6 +704,7 @@ class _SessionStepRow {
     this.voiceScript,
     this.voiceScriptDe,
     this.voiceAudioUrl,
+    this.voiceAudioUrlDe,
     this.isAssessmentStep = false,
     this.isRetestStep = false,
   });
@@ -751,6 +753,7 @@ class _SessionStepRow {
   final String? voiceScript;
   final String? voiceScriptDe;
   final String? voiceAudioUrl;
+  final String? voiceAudioUrlDe;
   final bool isAssessmentStep;
   final bool isRetestStep;
 
@@ -803,6 +806,7 @@ class _SessionStepRow {
       voiceScript: json['voice_script'] as String?,
       voiceScriptDe: json['voice_script_de'] as String?,
       voiceAudioUrl: json['voice_audio_url'] as String?,
+      voiceAudioUrlDe: json['voice_audio_url_de'] as String?,
       isAssessmentStep: json['is_assessment_step'] as bool? ?? false,
       isRetestStep: json['is_retest_step'] as bool? ?? false,
     );

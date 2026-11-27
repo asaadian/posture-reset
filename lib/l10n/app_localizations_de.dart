@@ -3073,4 +3073,25 @@ class AppLocalizationsDe extends AppLocalizations {
   String get update_available_title => 'Update verfügbar';
   @override
   String get update_required_title => 'Update erforderlich';
+  @override
+  String get settings_rate_app => 'App bewerten';
+
+  @override
+  String get engagement_rate_title => 'Desk Workout bewerten';
+
+  @override
+  String get engagement_rate_body => 'Teile deine Erfahrung auf Google Play.';
+
+  @override
+  String get engagement_later => 'Nicht jetzt';
+
+  @override
+  String get engagement_rate_action => 'App bewerten';
+
+  @override
+  String get engagement_offer_title => 'Einführungsangebot';
+
+  @override
+  String get engagement_offer_action => 'Core Access ansehen';
+
 }

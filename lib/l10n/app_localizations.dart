@@ -5478,6 +5478,13 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Step {current} of {total}'**
   String player_step_of(Object current, Object total);
+  String get settings_rate_app;
+  String get engagement_rate_title;
+  String get engagement_rate_body;
+  String get engagement_later;
+  String get engagement_rate_action;
+  String get engagement_offer_title;
+  String get engagement_offer_action;
 }
 
 class _AppLocalizationsDelegate

@@ -3037,4 +3037,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get update_available_title => 'Update available';
   @override
   String get update_required_title => 'Update required';
+  @override
+  String get settings_rate_app => 'Rate the app';
+
+  @override
+  String get engagement_rate_title => 'Rate Desk Workout';
+
+  @override
+  String get engagement_rate_body => 'Share your experience on Google Play.';
+
+  @override
+  String get engagement_later => 'Not now';
+
+  @override
+  String get engagement_rate_action => 'Rate app';
+
+  @override
+  String get engagement_offer_title => 'Launch offer';
+
+  @override
+  String get engagement_offer_action => 'View Core Access';
+
 }

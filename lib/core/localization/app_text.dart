@@ -45,6 +45,20 @@ class _GeneratedAppTextReader extends AppTextReader {
   @override
   String get(String key, {required String fallback}) {
     switch (key) {
+      case 'settings_rate_app':
+        return _t.settings_rate_app;
+      case 'engagement_rate_title':
+        return _t.engagement_rate_title;
+      case 'engagement_rate_body':
+        return _t.engagement_rate_body;
+      case 'engagement_later':
+        return _t.engagement_later;
+      case 'engagement_rate_action':
+        return _t.engagement_rate_action;
+      case 'engagement_offer_title':
+        return _t.engagement_offer_title;
+      case 'engagement_offer_action':
+        return _t.engagement_offer_action;
       // Core app
       case 'app_title':
         return _t.appTitle;

@@ -45,6 +45,10 @@ class _GeneratedAppTextReader extends AppTextReader {
   @override
   String get(String key, {required String fallback}) {
     switch (key) {
+      case 'premium_previous_price':
+        return _t.premium_previous_price;
+      case 'premium_discount_17':
+        return _t.premium_discount_17;
       case 'settings_rate_app':
         return _t.settings_rate_app;
       case 'engagement_rate_title':

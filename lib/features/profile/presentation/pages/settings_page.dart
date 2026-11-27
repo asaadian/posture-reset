@@ -485,8 +485,7 @@ class _SupportLegalSection extends StatelessWidget {
         const SizedBox(height: 8),
         _ActionRow(
           icon: Icons.star_outline_rounded,
-          title: Localizations.localeOf(context).languageCode == 'de'
-              ? 'App bewerten' : 'Rate the app',
+          title: t.get('settings_rate_app', fallback: 'Rate the app'),
           subtitle: 'Google Play',
           onTap: () => _openExternalLink(context,
               'https://play.google.com/store/apps/details?id=com.weglabs.posturereset'),

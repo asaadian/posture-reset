@@ -1053,4 +1053,12 @@
   },
   "update_available_title": "Update available",
   "update_required_title": "Update required"
+,
+  "settings_rate_app": "Rate the app",
+  "engagement_rate_title": "Rate Desk Workout",
+  "engagement_rate_body": "Share your experience on Google Play.",
+  "engagement_later": "Not now",
+  "engagement_rate_action": "Rate app",
+  "engagement_offer_title": "Launch offer",
+  "engagement_offer_action": "View Core Access"
 }

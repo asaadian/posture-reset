@@ -87,7 +87,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> with WidgetsBindi
     _checkingEngagement = true;
     try {
       final prefs = await SharedPreferences.getInstance();
-      if (!_dashboardVisible) return;
+      if (!mounted || !_dashboardVisible) return;
       final user = ref.read(currentUserProvider);
       final access = ref.read(accessSnapshotProvider).asData?.value;
       final dashboard = ref.read(dashboardControllerProvider).asData?.value;
@@ -96,7 +96,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> with WidgetsBindi
           dashboard.recentRuns.any((run) => run.status == DashboardRunStatus.completed);
       if (await EngagementPrompts.maybeRate(context, userId: user.id,
           hasCompletedSession: hasCompleted)) return;
-      if (!_dashboardVisible || ref.read(currentUserProvider)?.id != user.id) return;
+      if (!mounted || !_dashboardVisible || ref.read(currentUserProvider)?.id != user.id) return;
       final now = DateTime.now().millisecondsSinceEpoch;
       final offerKey = EngagementPrompts.offerKey(user.id);
       final offerDue = EngagementPrompts.isDue(now, prefs.getInt(offerKey),
@@ -113,7 +113,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> with WidgetsBindi
         final image = const NetworkImage('https://weglabs.com/data/desk-workout/covers/premium.png');
         var failed = false;
         await precacheImage(image, context, onError: (_, __) { failed = true; });
-        if (!_dashboardVisible || failed ||
+        if (!mounted || !_dashboardVisible || failed ||
             ref.read(currentUserProvider)?.id != user.id ||
             ref.read(accessSnapshotProvider).asData?.value.hasCoreAccess != false) {
           return;

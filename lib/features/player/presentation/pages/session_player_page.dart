@@ -7,7 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_tts/flutter_tts.dart';
-import 'package:video_player/video_player.dart';
+import 'package:just_audio/just_audio.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/localization/app_text.dart';
 import '../../../../core/localization/app_locale_controller.dart';
@@ -376,18 +377,18 @@ class _SessionPlayerPageState extends ConsumerState<SessionPlayerPage> {
   final _guideInstructionKey = GlobalKey();
   final _guideControlsKey = GlobalKey();
   final FlutterTts _voiceTts = FlutterTts();
-  VideoPlayerController? _audio;
-  VideoPlayerController? _nextAudio;
+  AudioPlayer? _audio;
+  AudioPlayer? _nextAudio;
   String? _nextAudioUrl;
-  String? _spokenStepVoiceKey;
+  String? _voiceKey;
+  String? _readyVideoStepId;
+  String? _preparedStepId;
+  DateTime? _stepVisibleAt;
   bool _voiceGuidanceEnabled = true;
   bool _voiceLoading = false;
   bool _usingTts = false;
   int _voiceEpoch = 0;
   bool _disposed = false;
-  String? _readyVideoStepId;
-  String? _preparedStepId;
-  DateTime? _stepVisibleAt;
 
   @override
   void initState() {
@@ -416,11 +417,11 @@ class _SessionPlayerPageState extends ConsumerState<SessionPlayerPage> {
     _nextAudioUrl = url;
     if (old != null) unawaited(old.dispose());
     if (url == null) return;
-    final player = VideoPlayerController.networkUrl(Uri.parse(url));
+    final player = AudioPlayer(handleAudioSessionActivation: false);
     _nextAudio = player;
     unawaited(() async {
       try {
-        await player.initialize().timeout(const Duration(seconds: 10));
+        await player.setUrl(url).timeout(const Duration(seconds: 10));
       } catch (_) {
         if (_nextAudio == player) {
           _nextAudio = null;
@@ -431,11 +432,11 @@ class _SessionPlayerPageState extends ConsumerState<SessionPlayerPage> {
     }());
   }
 
-  Future<void> _stopVoice({bool reset = true}) async {
+  Future<void> _stopVoice() async {
     ++_voiceEpoch;
     _voiceLoading = false;
+    _voiceKey = null;
     _usingTts = false;
-    if (reset) _spokenStepVoiceKey = null;
     final audio = _audio;
     _audio = null;
     if (audio != null) await audio.dispose();
@@ -446,17 +447,22 @@ class _SessionPlayerPageState extends ConsumerState<SessionPlayerPage> {
     if (!mounted || _disposed || epoch != _voiceEpoch || !_voiceGuidanceEnabled) return false;
     final state = ref.read(sessionPlayerControllerProvider(_playerArgs)).state;
     return state.currentStep?.id == stepId && state.isRunning &&
-        !state.isPaused && !state.isCompleted && !state.isSavingExit &&
-        ModalRoute.of(context)?.isCurrent == true;
+        !state.isPaused && !state.isCompleted && !state.isSavingExit;
   }
 
-  Future<void> _speakCurrentStep(SessionPlayerState state, {bool force = false}) async {
+  Future<void> _speakCurrentStep(SessionPlayerState state) async {
     if (!mounted || _disposed) return;
     state = ref.read(sessionPlayerControllerProvider(_playerArgs)).state;
     final step = state.currentStep;
     if (step == null || state.isCompleted || state.isSavingExit || !state.canRenderPlayer) {
-      if (_audio != null || _voiceLoading || _usingTts) await _stopVoice();
+      if (_voiceKey != null) await _stopVoice();
       return;
+    }
+    if (_preparedStepId != step.id) {
+      _preparedStepId = step.id;
+      _stepVisibleAt = DateTime.now();
+      if (_voiceKey != null) await _stopVoice();
+      if (!mounted) return;
     }
     if (!_voiceGuidanceEnabled || !state.isRunning || state.isPaused ||
         ModalRoute.of(context)?.isCurrent != true) {
@@ -464,49 +470,42 @@ class _SessionPlayerPageState extends ConsumerState<SessionPlayerPage> {
     }
     final german = ref.read(appLocaleControllerProvider).languageCode.toLowerCase() == 'de';
     final key = '${step.id}:${german ? 'de' : 'en'}';
-    if (_preparedStepId != step.id) {
-      _preparedStepId = step.id;
-      _stepVisibleAt = DateTime.now();
-    }
-    if (_spokenStepVoiceKey == key && !force) return;
-    if (_voiceLoading && !force) return;
-    if (_spokenStepVoiceKey != null && _spokenStepVoiceKey != key) {
-      await _stopVoice();
-      if (!mounted) return;
-    }
+    if (_voiceKey == key || _voiceLoading) return;
+    final elapsed = DateTime.now().difference(_stepVisibleAt ?? DateTime.now());
     final hasVideo = step.visualUrl?.trim().isNotEmpty == true &&
         (step.visualType == SessionStepVisualType.videoUrl ||
          step.visualType == SessionStepVisualType.videoStorage);
-    final elapsed = DateTime.now().difference(_stepVisibleAt ?? DateTime.now());
     if (elapsed < const Duration(seconds: 3)) return;
-    if (hasVideo && _readyVideoStepId != step.id && elapsed < const Duration(seconds: 12)) return;
+    if (hasVideo && _readyVideoStepId != step.id && elapsed < const Duration(seconds: 10)) return;
     final epoch = ++_voiceEpoch;
     _voiceLoading = true;
+    _voiceKey = key;
     final url = _audioUrl(step, german);
     try {
       if (url != null) {
-        VideoPlayerController player;
-        if (_nextAudioUrl == url && _nextAudio?.value.isInitialized == true) {
+        final AudioPlayer player;
+        if (_nextAudioUrl == url && _nextAudio?.processingState == ProcessingState.ready) {
           player = _nextAudio!;
           _nextAudio = null;
           _nextAudioUrl = null;
         } else {
-          player = VideoPlayerController.networkUrl(Uri.parse(url));
+          player = AudioPlayer(handleAudioSessionActivation: false);
         }
         _audio = player;
         try {
-          if (!player.value.isInitialized) {
-            await player.initialize().timeout(const Duration(seconds: 8));
+          if (player.processingState != ProcessingState.ready) {
+            await player.setUrl(url).timeout(const Duration(seconds: 8));
           }
           if (!_currentVoice(epoch, step.id)) return;
-          await player.setLooping(false);
+          await player.setLoopMode(LoopMode.off);
           if (!_currentVoice(epoch, step.id)) return;
-          await player.play();
-          if (!_currentVoice(epoch, step.id)) return;
-          _spokenStepVoiceKey = key;
           _preloadNext(state, german);
+          _voiceLoading = false;
+          // play() completes at end of playback, not when playback starts.
+          await player.play();
           return;
-        } catch (_) {
+        } catch (error) {
+          debugPrint('Hosted voice failed: $error');
           if (_audio == player) {
             _audio = null;
             await player.dispose();
@@ -519,7 +518,6 @@ class _SessionPlayerPageState extends ConsumerState<SessionPlayerPage> {
       if (script.isEmpty) return;
       await _voiceTts.setLanguage(german ? 'de-DE' : 'en-US');
       if (!_currentVoice(epoch, step.id)) return;
-      _spokenStepVoiceKey = key;
       _usingTts = true;
       await _voiceTts.speak(script);
       _preloadNext(state, german);
@@ -529,8 +527,7 @@ class _SessionPlayerPageState extends ConsumerState<SessionPlayerPage> {
   }
 
   void _onStepMediaReady(String stepId) {
-    if (!mounted) return;
-    _readyVideoStepId = stepId;
+    if (mounted) _readyVideoStepId = stepId;
   }
 
   Future<void> _toggleVoiceGuidance(SessionPlayerState state) async {
@@ -539,24 +536,24 @@ class _SessionPlayerPageState extends ConsumerState<SessionPlayerPage> {
       await _stopVoice();
       return;
     }
-    await _speakCurrentStep(state, force: true);
+    await _speakCurrentStep(state);
   }
 
   Future<void> _handlePauseResume(SessionPlayerController controller, SessionPlayerState state) async {
+    controller.togglePause();
     if (!state.isPaused) {
-      controller.togglePause();
       if (_voiceLoading || _usingTts) {
         await _stopVoice();
       } else {
         await _audio?.pause();
       }
     } else {
-      controller.togglePause();
       final audio = _audio;
-      if (audio != null && audio.value.isInitialized &&
-          audio.value.position < audio.value.duration) {
-        await audio.play();
-      } else {
+      if (audio != null && audio.processingState != ProcessingState.completed) {
+        unawaited(audio.play().catchError((Object error) {
+          debugPrint('Voice resume failed: $error');
+        }));
+      } else if (audio == null) {
         await _speakCurrentStep(controller.state);
       }
     }
@@ -574,7 +571,10 @@ class _SessionPlayerPageState extends ConsumerState<SessionPlayerPage> {
 
   Future<void> _handleReplay(SessionPlayerController controller) async {
     await _stopVoice();
-    if (mounted) controller.replayStep();
+    if (mounted) {
+      _stepVisibleAt = DateTime.now();
+      controller.replayStep();
+    }
   }
 
   @override
@@ -582,6 +582,7 @@ class _SessionPlayerPageState extends ConsumerState<SessionPlayerPage> {
     _disposed = true;
     unawaited(_stopVoice());
     final next = _nextAudio;
+    _nextAudio = null;
     if (next != null) unawaited(next.dispose());
     super.dispose();
   }
@@ -812,6 +813,8 @@ class _SessionPlayerPageState extends ConsumerState<SessionPlayerPage> {
       programId: programBeforeFeedback?.programId,
     );
     if (!mounted) return;
+    await _offerRatingAfterSession();
+    if (!mounted) return;
 
     if (programBeforeFeedback != null) {
       await _showMissionCompletionSheet(
@@ -828,6 +831,43 @@ class _SessionPlayerPageState extends ConsumerState<SessionPlayerPage> {
     }
 
     context.goNamed('dashboard');
+  }
+
+  Future<void> _offerRatingAfterSession() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+      if (prefs.getBool('play_store_rating_opened_v1') == true) return;
+      final user = ref.read(currentUserProvider);
+      final key = 'rate_prompt_v1_${user?.id ?? 'guest'}';
+      final now = DateTime.now().millisecondsSinceEpoch;
+      if (now - (prefs.getInt(key) ?? 0) < const Duration(days: 30).inMilliseconds) return;
+      await prefs.setInt(key, now);
+      if (!mounted) return;
+      final t = AppText.of(context);
+      final open = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          icon: const Icon(Icons.star_outline_rounded),
+          title: Text(t.get('engagement_rate_title', fallback: 'Rate Desk Workout')),
+          content: Text(t.get('engagement_rate_body', fallback: 'Share your experience on Google Play.')),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(t.get('engagement_later', fallback: 'Not now'))),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true),
+              child: Text(t.get('engagement_rate_action', fallback: 'Rate app'))),
+          ],
+        ),
+      );
+      if (open == true && await launchUrl(
+        Uri.parse('https://play.google.com/store/apps/details?id=com.weglabs.posturereset'),
+        mode: LaunchMode.externalApplication,
+      )) {
+        await prefs.setBool('play_store_rating_opened_v1', true);
+      }
+    } catch (error) {
+      debugPrint('Rating prompt failed: $error');
+    }
   }
 
   Future<RecoveryProgramDashboardProgress?> _matchingActiveProgramFor(
@@ -1054,8 +1094,8 @@ class _SessionPlayerPageState extends ConsumerState<SessionPlayerPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
       final current = ref.read(sessionPlayerControllerProvider(_playerArgs)).state;
-      if (current.isCompleted || current.isSavingExit || current.currentStep?.id != _preparedStepId) {
-        if (_audio != null || _voiceLoading || _usingTts) await _stopVoice();
+      if (current.isCompleted || current.isSavingExit) {
+        if (_voiceKey != null) await _stopVoice();
       }
       if (!mounted) return;
       await showPreSessionSheetIfNeeded(state);
@@ -1647,7 +1687,14 @@ class _FocusedPlayerShell extends StatelessWidget {
           onMediaReady: onMediaReady,
         );
 
-        return _FocusModeBackdrop(
+        final theme = Theme.of(context);
+        final palette = ColorScheme.fromSeed(
+          seedColor: const Color(0xFF5658CB),
+          brightness: theme.brightness,
+        );
+        return Theme(
+          data: theme.copyWith(colorScheme: palette),
+          child: _FocusModeBackdrop(
           bodyTargetCodes: bodyTargets,
           progress: state.progress,
           isPaused: state.isPaused,
@@ -1656,7 +1703,7 @@ class _FocusedPlayerShell extends StatelessWidget {
             height: constraints.maxHeight,
             child: content,
           ),
-        );
+        ));
       },
     );
   }

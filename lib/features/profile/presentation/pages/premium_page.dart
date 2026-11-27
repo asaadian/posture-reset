@@ -177,7 +177,7 @@ class _PremiumPageState extends ConsumerState<PremiumPage> {
                 hasCoreAccess: hasCoreAccess,
                 isBusy: isBusy,
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 8),
               _PremiumPurchaseCard(
                 hasCoreAccess: hasCoreAccess,
                 isSignedIn: isSignedIn,
@@ -187,7 +187,7 @@ class _PremiumPageState extends ConsumerState<PremiumPage> {
                 onRestorePressed: handleRestore,
               ),
               if (billingState.failure != null) ...[
-                const SizedBox(height: 12),
+                const SizedBox(height: 8),
                 _BillingFailureBanner(failure: billingState.failure!),
               ],
             ],
@@ -392,7 +392,7 @@ class _PremiumPurchaseCard extends StatelessWidget {
         );
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(30),
         gradient: LinearGradient(
@@ -441,9 +441,9 @@ class _PremiumPurchaseCard extends StatelessWidget {
               fontWeight: FontWeight.w700,
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 8),
           const _PlanSignalLine(),
-          const SizedBox(height: 16),
+          const SizedBox(height: 10),
           _PrimaryPurchaseButton(
             hasCoreAccess: hasCoreAccess,
             isBusy: isBusy,
@@ -511,7 +511,7 @@ class _PurchaseHeader extends StatelessWidget {
         ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -634,7 +634,7 @@ class _PrimaryPurchaseButton extends StatelessWidget {
 
     return SizedBox(
       width: double.infinity,
-      height: 58,
+      height: 50,
       child: FilledButton.icon(
         onPressed: hasCoreAccess || isBusy ? null : onPressed,
         icon: isBusy
@@ -678,7 +678,7 @@ class _RestoreButton extends StatelessWidget {
 
     return SizedBox(
       width: double.infinity,
-      height: 52,
+      height: 48,
       child: OutlinedButton.icon(
         onPressed: isBusy ? null : onPressed,
         icon: const Icon(Icons.restore_rounded),

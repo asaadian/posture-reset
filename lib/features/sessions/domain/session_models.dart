@@ -220,6 +220,7 @@ class SessionStep {
     this.voiceScript,
     this.voiceScriptDe,
     this.voiceAudioUrl,
+    this.voiceAudioUrlDe,
     this.isAssessmentStep = false,
     this.isRetestStep = false,
   });
@@ -274,6 +275,7 @@ class SessionStep {
   final String? voiceScript;
   final String? voiceScriptDe;
   final String? voiceAudioUrl;
+  final String? voiceAudioUrlDe;
   final bool isAssessmentStep;
   final bool isRetestStep;
 
@@ -426,6 +428,7 @@ class SessionStep {
     String? voiceScript,
     String? voiceScriptDe,
     String? voiceAudioUrl,
+    String? voiceAudioUrlDe,
     bool? isAssessmentStep,
     bool? isRetestStep,
   }) {
@@ -472,6 +475,7 @@ class SessionStep {
       voiceScript: voiceScript ?? this.voiceScript,
       voiceScriptDe: voiceScriptDe ?? this.voiceScriptDe,
       voiceAudioUrl: voiceAudioUrl ?? this.voiceAudioUrl,
+      voiceAudioUrlDe: voiceAudioUrlDe ?? this.voiceAudioUrlDe,
       isAssessmentStep: isAssessmentStep ?? this.isAssessmentStep,
       isRetestStep: isRetestStep ?? this.isRetestStep,
     );

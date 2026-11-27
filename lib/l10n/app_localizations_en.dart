@@ -2797,4 +2797,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String player_step_of(Object current, Object total) {
     return 'Step $current of $total';
   }
+  @override
+  String get settings_rate_app => 'Rate the app';
+
+  @override
+  String get engagement_rate_title => 'Rate Desk Workout';
+
+  @override
+  String get engagement_rate_body => 'Share your experience on Google Play.';
+
+  @override
+  String get engagement_later => 'Not now';
+
+  @override
+  String get engagement_rate_action => 'Rate app';
+
+  @override
+  String get engagement_offer_title => 'Launch offer';
+
+  @override
+  String get engagement_offer_action => 'View Core Access';
+
 }

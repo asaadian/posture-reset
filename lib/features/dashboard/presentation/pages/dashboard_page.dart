@@ -1,5 +1,6 @@
 // lib/features/dashboard/presentation/pages/dashboard_page.dart
 
+import 'dart:async';
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
@@ -10,6 +11,7 @@ import '../../../billing/application/billing_providers.dart';
 
 import '../../../../core/app_data/app_data_reset_signal.dart';
 import '../../../../core/localization/app_text.dart';
+import '../../../../core/engagement/engagement_prompts.dart';
 import '../../../../core/notifications/notification_history_repository.dart';
 import '../../../../shared/layout/responsive_content_section.dart';
 import '../../../../shared/layout/responsive_page_scaffold.dart';
@@ -48,23 +50,59 @@ class DashboardPage extends ConsumerStatefulWidget {
   ConsumerState<DashboardPage> createState() => _DashboardPageState();
 }
 
-class _DashboardPageState extends ConsumerState<DashboardPage> {
+class _DashboardPageState extends ConsumerState<DashboardPage> with WidgetsBindingObserver {
   bool _checkingEngagement = false;
-  bool _shownEngagement = false;
+  Timer? _engagementTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _engagementTimer = Timer.periodic(const Duration(seconds: 15), (_) {
+      unawaited(_maybeShowEngagement());
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _maybeShowEngagement());
+    }
+  }
+
+  @override
+  void dispose() {
+    _engagementTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  bool get _dashboardVisible => mounted &&
+      WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed &&
+      ModalRoute.of(context)?.isCurrent == true &&
+      GoRouter.of(context).routerDelegate.currentConfiguration.uri.path == '/app/dashboard';
 
   Future<void> _maybeShowEngagement() async {
-    if (!mounted || _checkingEngagement || _shownEngagement) return;
+    if (!_dashboardVisible || _checkingEngagement) return;
     _checkingEngagement = true;
     try {
       final prefs = await SharedPreferences.getInstance();
-      if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+      if (!_dashboardVisible) return;
       final user = ref.read(currentUserProvider);
       final access = ref.read(accessSnapshotProvider).asData?.value;
       final dashboard = ref.read(dashboardControllerProvider).asData?.value;
       if (user == null || access == null || dashboard == null) return;
+      final hasCompleted = dashboard.completedSessionsThisWeek > 0 ||
+          dashboard.recentRuns.any((run) => run.status == DashboardRunStatus.completed);
+      if (await EngagementPrompts.maybeRate(context, userId: user.id,
+          hasCompletedSession: hasCompleted)) return;
+      if (!_dashboardVisible || ref.read(currentUserProvider)?.id != user.id) return;
       final now = DateTime.now().millisecondsSinceEpoch;
-      final offerKey = 'launch_offer_v1_${user.id}';
-      final offerDue = now - (prefs.getInt(offerKey) ?? 0) >= const Duration(days: 7).inMilliseconds;
+      final offerKey = EngagementPrompts.offerKey(user.id);
+      final offerDue = EngagementPrompts.isDue(now, prefs.getInt(offerKey),
+          EngagementPrompts.offerInterval) &&
+          EngagementPrompts.isDue(now, prefs.getInt(EngagementPrompts.ratingKey(user.id)),
+              EngagementPrompts.afterRatingOfferDelay);
       final product = ref.read(billingControllerProvider).state.selectedProduct;
       const offerEnabled = bool.fromEnvironment('DESK_LAUNCH_OFFER_ENABLED', defaultValue: false);
       final canOffer = offerEnabled && !access.hasCoreAccess && offerDue &&
@@ -75,15 +113,12 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
         final image = const NetworkImage('https://weglabs.com/data/desk-workout/covers/premium.png');
         var failed = false;
         await precacheImage(image, context, onError: (_, __) { failed = true; });
-        if (!mounted || failed || ModalRoute.of(context)?.isCurrent != true ||
+        if (!_dashboardVisible || failed ||
             ref.read(currentUserProvider)?.id != user.id ||
             ref.read(accessSnapshotProvider).asData?.value.hasCoreAccess != false) {
           return;
         }
-        _shownEngagement = true;
-        await prefs.setInt(offerKey, now);
-        if (!mounted) return;
-        final open = await showGeneralDialog<bool>(
+        final dialog = showGeneralDialog<bool>(
           context: context,
           barrierDismissible: true,
           barrierLabel: t.get('engagement_later', fallback: 'Not now'),
@@ -145,6 +180,8 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
             ),
           ),
         );
+        await prefs.setInt(offerKey, now);
+        final open = await dialog;
         if (mounted && open == true) context.pushNamed('premium');
       }
     } catch (error) {

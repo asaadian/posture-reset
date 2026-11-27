@@ -2833,4 +2833,25 @@ class AppLocalizationsDe extends AppLocalizations {
   String player_step_of(Object current, Object total) {
     return 'Schritt $current von $total';
   }
+  @override
+  String get settings_rate_app => 'App bewerten';
+
+  @override
+  String get engagement_rate_title => 'Desk Workout bewerten';
+
+  @override
+  String get engagement_rate_body => 'Teile deine Erfahrung auf Google Play.';
+
+  @override
+  String get engagement_later => 'Nicht jetzt';
+
+  @override
+  String get engagement_rate_action => 'App bewerten';
+
+  @override
+  String get engagement_offer_title => 'Einführungsangebot';
+
+  @override
+  String get engagement_offer_action => 'Core Access ansehen';
+
 }

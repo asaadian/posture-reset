@@ -3,6 +3,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../../../billing/application/billing_providers.dart';
 
 import '../../../../core/app_data/app_data_reset_signal.dart';
 import '../../../../core/localization/app_text.dart';
@@ -37,11 +40,113 @@ final _dashboardSavedSessionsProvider =
 });
 
 
-class DashboardPage extends ConsumerWidget {
+class DashboardPage extends ConsumerStatefulWidget {
   const DashboardPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DashboardPage> createState() => _DashboardPageState();
+}
+
+class _DashboardPageState extends ConsumerState<DashboardPage> {
+  bool _checkingEngagement = false;
+  bool _shownEngagement = false;
+
+  Future<void> _maybeShowEngagement() async {
+    if (!mounted || _checkingEngagement || _shownEngagement) return;
+    _checkingEngagement = true;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+      final user = ref.read(currentUserProvider);
+      final access = ref.read(accessSnapshotProvider).asData?.value;
+      final dashboard = ref.read(dashboardControllerProvider).asData?.value;
+      if (user == null || access == null || dashboard == null) return;
+      final now = DateTime.now().millisecondsSinceEpoch;
+      final offerKey = 'launch_offer_v1_${user.id}';
+      final rateKey = 'rate_prompt_v1_${user.id}';
+      final rateOpened = prefs.getBool('play_store_rating_opened_v1') ?? false;
+      final offerDue = now - (prefs.getInt(offerKey) ?? 0) >= const Duration(days: 7).inMilliseconds;
+      final rateDue = now - (prefs.getInt(rateKey) ?? 0) >= const Duration(days: 30).inMilliseconds;
+      final product = ref.read(billingControllerProvider).state.selectedProduct;
+      const offerEnabled = bool.fromEnvironment('DESK_LAUNCH_OFFER_ENABLED', defaultValue: false);
+      final canOffer = offerEnabled && !access.hasCoreAccess && offerDue &&
+          product != null && product.currencyCode == 'EUR' &&
+          (product.rawPrice - 24.99).abs() < 0.001;
+      final t = AppText.of(context);
+      if (canOffer) {
+        final image = const NetworkImage('https://weglabs.com/data/desk-workout/covers/premium.png');
+        var failed = false;
+        await precacheImage(image, context, onError: (_, __) { failed = true; });
+        if (!mounted || failed || ModalRoute.of(context)?.isCurrent != true ||
+            ref.read(currentUserProvider)?.id != user.id ||
+            ref.read(accessSnapshotProvider).asData?.value.hasCoreAccess != false) {
+          return;
+        }
+        _shownEngagement = true;
+        await prefs.setInt(offerKey, now);
+        if (!mounted) return;
+        final open = await showModalBottomSheet<bool>(
+          context: context,
+          isScrollControlled: true,
+          useSafeArea: true,
+          builder: (sheetContext) => SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(12),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Row(children: [
+                  Expanded(child: Text(t.get('engagement_offer_title', fallback: 'Launch offer'))),
+                  IconButton(onPressed: () => Navigator.pop(sheetContext, false),
+                    tooltip: t.get('engagement_later', fallback: 'Not now'), icon: const Icon(Icons.close)),
+                ]),
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(sheetContext).height * .70),
+                  child: GestureDetector(
+                    onTap: () => Navigator.pop(sheetContext, true),
+                    child: Image(image: image, fit: BoxFit.contain),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                FilledButton(onPressed: () => Navigator.pop(sheetContext, true),
+                  child: Text(t.get('engagement_offer_action', fallback: 'View Core Access'))),
+              ]),
+            ),
+          ),
+        );
+        if (mounted && open == true) context.pushNamed('premium');
+      } else if (!rateOpened && rateDue && dashboard.completedSessionsThisWeek >= 3) {
+        _shownEngagement = true;
+        await prefs.setInt(rateKey, now);
+        if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+        final open = await showDialog<bool>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            icon: const Icon(Icons.star_outline_rounded),
+            title: Text(t.get('engagement_rate_title', fallback: 'Rate Desk Workout')),
+            content: Text(t.get('engagement_rate_body', fallback: 'Share your experience on Google Play.')),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(dialogContext, false),
+                child: Text(t.get('engagement_later', fallback: 'Not now'))),
+              FilledButton(onPressed: () => Navigator.pop(dialogContext, true),
+                child: Text(t.get('engagement_rate_action', fallback: 'Rate app'))),
+            ],
+          ),
+        );
+        if (open == true && await launchUrl(
+          Uri.parse('https://play.google.com/store/apps/details?id=com.weglabs.posturereset'),
+          mode: LaunchMode.externalApplication,
+        )) {
+          await prefs.setBool('play_store_rating_opened_v1', true);
+        }
+      }
+    } catch (error) {
+      debugPrint('Engagement prompt: $error');
+    } finally {
+      _checkingEngagement = false;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final t = AppText.of(context);
 
 
@@ -80,6 +185,8 @@ class DashboardPage extends ConsumerWidget {
     final sessionSummariesAsync = ref.watch(sessionSummariesProvider);
     final programJoinCountsAsync = ref.watch(publicProgramJoinCountsProvider);
     final dashboardAsync = ref.watch(dashboardControllerProvider);
+    ref.watch(billingControllerProvider);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _maybeShowEngagement());
 
     final profile = profileAsync.maybeWhen(
       data: (value) => value,

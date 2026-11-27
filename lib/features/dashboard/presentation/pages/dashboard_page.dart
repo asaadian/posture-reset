@@ -95,7 +95,9 @@ class _DashboardPageState extends ConsumerState<DashboardPage> with WidgetsBindi
       final hasCompleted = dashboard.completedSessionsThisWeek > 0 ||
           dashboard.recentRuns.any((run) => run.status == DashboardRunStatus.completed);
       if (await EngagementPrompts.maybeRate(context, userId: user.id,
-          hasCompletedSession: hasCompleted)) return;
+          hasCompletedSession: hasCompleted)) {
+        return;
+      }
       if (!mounted || !_dashboardVisible || ref.read(currentUserProvider)?.id != user.id) return;
       final now = DateTime.now().millisecondsSinceEpoch;
       final offerKey = EngagementPrompts.offerKey(user.id);

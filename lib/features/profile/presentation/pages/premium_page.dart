@@ -165,9 +165,9 @@ class PremiumPage extends ConsumerWidget {
                 hasCoreAccess: hasCoreAccess,
                 isBusy: isBusy,
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 8),
               _PremiumValueDeck(hasCoreAccess: hasCoreAccess),
-              const SizedBox(height: 12),
+              const SizedBox(height: 8),
               _PremiumPurchaseCard(
                 hasCoreAccess: hasCoreAccess,
                 isSignedIn: isSignedIn,
@@ -177,7 +177,7 @@ class PremiumPage extends ConsumerWidget {
                 onRestorePressed: handleRestore,
               ),
               if (billingState.failure != null) ...[
-                const SizedBox(height: 12),
+                const SizedBox(height: 8),
                 _BillingFailureBanner(failure: billingState.failure!),
               ],
             ],
@@ -256,7 +256,7 @@ class _PremiumHeroCard extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
 
     return Container(
-      height: 236,
+      height: 192,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(34),
         gradient: LinearGradient(
@@ -317,8 +317,8 @@ class _PremiumHeroCard extends StatelessWidget {
           Positioned(
             left: 18,
             right: 72,
-            top: 18,
-            bottom: 18,
+            top: 12,
+            bottom: 12,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -343,7 +343,7 @@ class _PremiumHeroCard extends StatelessWidget {
                         ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.headlineMedium?.copyWith(
+                  style: theme.textTheme.titleLarge?.copyWith(
                     color: Colors.white,
                     fontWeight: FontWeight.w900,
                     height: 1.0,
@@ -532,7 +532,7 @@ class _PremiumPurchaseCard extends StatelessWidget {
         );
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(30),
         gradient: LinearGradient(
@@ -588,9 +588,9 @@ class _PremiumPurchaseCard extends StatelessWidget {
               fontWeight: FontWeight.w700,
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 8),
           const _PlanSignalLine(),
-          const SizedBox(height: 16),
+          const SizedBox(height: 10),
           _PrimaryPurchaseButton(
             hasCoreAccess: hasCoreAccess,
             isBusy: isBusy,
@@ -884,7 +884,7 @@ class _PrimaryPurchaseButton extends StatelessWidget {
 
     return SizedBox(
       width: double.infinity,
-      height: 58,
+      height: 50,
       child: FilledButton.icon(
         onPressed: hasCoreAccess || isBusy ? null : onPressed,
         icon: isBusy
@@ -928,7 +928,7 @@ class _RestoreButton extends StatelessWidget {
 
     return SizedBox(
       width: double.infinity,
-      height: 52,
+      height: 48,
       child: OutlinedButton.icon(
         onPressed: isBusy ? null : onPressed,
         icon: const Icon(Icons.restore_rounded),

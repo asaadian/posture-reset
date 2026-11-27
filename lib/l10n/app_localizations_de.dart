@@ -3094,4 +3094,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get engagement_offer_action => 'Core Access ansehen';
 
+  @override
+  String get premium_previous_price => '30,00 €';
+
+  @override
+  String get premium_discount_17 => '17 % Rabatt';
+
 }

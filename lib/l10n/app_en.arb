@@ -1061,4 +1061,7 @@
   "engagement_rate_action": "Rate app",
   "engagement_offer_title": "Launch offer",
   "engagement_offer_action": "View Core Access"
+,
+  "premium_previous_price": "€30.00",
+  "premium_discount_17": "17% off"
 }

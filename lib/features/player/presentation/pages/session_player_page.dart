@@ -8,9 +8,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/localization/app_text.dart';
+import '../../../../core/engagement/engagement_prompts.dart';
 import '../../../../core/localization/app_locale_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../auth/application/auth_providers.dart';
@@ -813,14 +813,13 @@ class _SessionPlayerPageState extends ConsumerState<SessionPlayerPage> {
       programId: programBeforeFeedback?.programId,
     );
     if (!mounted) return;
-    await _offerRatingAfterSession();
-    if (!mounted) return;
-
     if (programBeforeFeedback != null) {
       await _showMissionCompletionSheet(
         context: context,
         progressBeforeCompletion: programBeforeFeedback,
       );
+      if (!mounted) return;
+      await _offerRatingAfterSession();
       if (!mounted) return;
 
       context.goNamed(
@@ -830,41 +829,21 @@ class _SessionPlayerPageState extends ConsumerState<SessionPlayerPage> {
       return;
     }
 
+    await _offerRatingAfterSession();
+    if (!mounted) return;
     context.goNamed('dashboard');
   }
 
   Future<void> _offerRatingAfterSession() async {
+    final userId = ref.read(currentUserProvider)?.id ?? 'guest';
     try {
-      final prefs = await SharedPreferences.getInstance();
-      if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
-      if (prefs.getBool('play_store_rating_opened_v1') == true) return;
-      final user = ref.read(currentUserProvider);
-      final key = 'rate_prompt_v1_${user?.id ?? 'guest'}';
-      final now = DateTime.now().millisecondsSinceEpoch;
-      if (now - (prefs.getInt(key) ?? 0) < const Duration(days: 30).inMilliseconds) return;
-      await prefs.setInt(key, now);
+      await EngagementPrompts.markCompleted(userId);
+      // The feedback route may still be animating out when its future resolves.
+      // Keep the pending flag for the next visible dashboard if we leave early.
+      await Future<void>.delayed(const Duration(milliseconds: 400));
       if (!mounted) return;
-      final t = AppText.of(context);
-      final open = await showDialog<bool>(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-          icon: const Icon(Icons.star_outline_rounded),
-          title: Text(t.get('engagement_rate_title', fallback: 'Rate Desk Workout')),
-          content: Text(t.get('engagement_rate_body', fallback: 'Share your experience on Google Play.')),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext, false),
-              child: Text(t.get('engagement_later', fallback: 'Not now'))),
-            FilledButton(onPressed: () => Navigator.pop(dialogContext, true),
-              child: Text(t.get('engagement_rate_action', fallback: 'Rate app'))),
-          ],
-        ),
-      );
-      if (open == true && await launchUrl(
-        Uri.parse('https://play.google.com/store/apps/details?id=com.weglabs.posturereset'),
-        mode: LaunchMode.externalApplication,
-      )) {
-        await prefs.setBool('play_store_rating_opened_v1', true);
-      }
+      await EngagementPrompts.maybeRate(context, userId: userId,
+          hasCompletedSession: true);
     } catch (error) {
       debugPrint('Rating prompt failed: $error');
     }

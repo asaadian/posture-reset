@@ -877,4 +877,12 @@
   "insights_active_suffix": "aktiv",
   "player_reps_suffix": "Wdh.",
   "player_step_of": "Schritt {current} von {total}"
+,
+  "settings_rate_app": "App bewerten",
+  "engagement_rate_title": "Desk Workout bewerten",
+  "engagement_rate_body": "Teile deine Erfahrung auf Google Play.",
+  "engagement_later": "Nicht jetzt",
+  "engagement_rate_action": "App bewerten",
+  "engagement_offer_title": "Einführungsangebot",
+  "engagement_offer_action": "Core Access ansehen"
 }

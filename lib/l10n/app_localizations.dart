@@ -5485,6 +5485,8 @@ abstract class AppLocalizations {
   String get engagement_rate_action;
   String get engagement_offer_title;
   String get engagement_offer_action;
+  String get premium_previous_price;
+  String get premium_discount_17;
 }
 
 class _AppLocalizationsDelegate

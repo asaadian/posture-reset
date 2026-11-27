@@ -2278,6 +2278,8 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get dashboard_programs_title => 'Therapiepfade';
 
+  @override
+  String get common_view_all => 'Alle ansehen';
 
   @override
   String get dashboard_program_discovery_pill_guided => 'Geführt';
@@ -2831,248 +2833,399 @@ class AppLocalizationsDe extends AppLocalizations {
   String player_step_of(Object current, Object total) {
     return 'Schritt $current von $total';
   }
+
   @override
-  String get dashboard_load_error_title => 'Deine Aktivitäten konnten nicht geladen werden';
+  String get dashboard_load_error_title =>
+      'Deine Aktivitäten konnten nicht geladen werden';
+
   @override
-  String get dashboard_load_error_body => 'Dein Trainingsverlauf bleibt erhalten. Prüfe deine Internetverbindung und versuche es erneut.';
+  String get dashboard_load_error_body =>
+      'Dein Trainingsverlauf bleibt erhalten. Prüfe deine Internetverbindung und versuche es erneut.';
+
   @override
   String get program_sessions_title => 'Deine Sessions';
+
   @override
   String get program_card_label => 'BEGLEITETES PROGRAMM';
+
   @override
   String get program_card_open => 'Programm ansehen';
+
   @override
-  String get quick_fix_no_match_hint => 'Wähle einen anderen Körperbereich oder andere Hilfsmittel. Du kannst auch alle Sessions durchstöbern.';
+  String get quick_fix_no_match_hint =>
+      'Wähle einen anderen Körperbereich oder andere Hilfsmittel. Du kannst auch alle Sessions durchstöbern.';
+
   @override
   String get quick_fix_browse_sessions => 'Sessions entdecken';
+
   @override
   String get profile_metric_completed => 'Erledigt';
+
   @override
   String get notification_open_phone_settings => 'Einstellungen öffnen';
+
   @override
   String get premium_loading_products => 'Preis wird geladen …';
+
   @override
   String get premium_purchase_processing => 'Kauf wird bearbeitet …';
+
   @override
-  String get premium_product_unavailable => 'Premium ist derzeit nicht verfügbar';
+  String get premium_product_unavailable =>
+      'Premium ist derzeit nicht verfügbar';
+
   @override
   String get player_journey_complete => 'Programm abgeschlossen';
+
   @override
   String get player_phase_complete => 'Phase abgeschlossen';
+
   @override
   String get player_mission_complete => 'Session abgeschlossen';
+
   @override
-  String get player_journey_complete_body => 'Du hast das gesamte Trainingsprogramm abgeschlossen.';
+  String get player_journey_complete_body =>
+      'Du hast das gesamte Trainingsprogramm abgeschlossen.';
+
   @override
-  String get player_phase_complete_body => 'Du hast diese Phase abgeschlossen. Die nächste Phase kann beginnen.';
+  String get player_phase_complete_body =>
+      'Du hast diese Phase abgeschlossen. Die nächste Phase kann beginnen.';
+
   @override
-  String get player_mission_complete_body => 'Diese Session ist jetzt als abgeschlossen vermerkt.';
+  String get player_mission_complete_body =>
+      'Diese Session ist jetzt als abgeschlossen vermerkt.';
+
   @override
   String get player_journey_progress => 'Programmfortschritt';
+
   @override
   String get player_milestone_reached => 'Etappenziel erreicht';
+
   @override
-  String get player_next_phase_unlocked => 'Die nächste Phase ist freigeschaltet';
+  String get player_next_phase_unlocked =>
+      'Die nächste Phase ist freigeschaltet';
+
   @override
   String get player_next_mission_unlocked => 'Nächste Session freigeschaltet';
+
   @override
-  String get player_view_completed_journey => 'Abgeschlossenes Programm ansehen';
+  String get player_view_completed_journey =>
+      'Abgeschlossenes Programm ansehen';
+
   @override
   String get player_back_to_journey => 'Zurück zum Programm';
+
   @override
   String get player_guidance_how_to => 'So geht’s';
+
   @override
   String get player_guidance_goal => 'Ziel';
+
   @override
   String get player_guidance_notice => 'Darauf solltest du achten';
+
   @override
   String get player_guidance_coach_cue => 'Hinweis vom Coach';
+
   @override
   String get player_guidance_breathing => 'Atmung';
+
   @override
   String get player_guidance_coach_tip => 'Tipp vom Coach';
+
   @override
   String get player_guidance_safety => 'Sicherheit';
+
   @override
   String get player_guidance_avoid_mistakes => 'Häufige Fehler vermeiden';
+
   @override
   String player_phase_named_complete_body(String phase) {
     return '$phase ist abgeschlossen. Die nächste Phase kann beginnen.';
   }
+
   @override
   String player_mission_streak(String count) {
     return '$count Sessions in Folge';
   }
+
   @override
   String player_phase_unlocked_named(String phase) {
     return '$phase freigeschaltet';
   }
-  @override
-  String get common_view_all => 'Alle ansehen';
+
   @override
   String get premium_unlock_label => 'Premium freischalten';
+
   @override
   String get premium_one_payment_full_access => 'Einmal zahlen. Alles nutzen.';
+
   @override
   String get quick_fix_unlock_all => 'Alle Quick-Fix-Übungen freischalten';
+
   @override
   String get dashboard_your_programs => 'Deine Programme';
+
   @override
   String get dashboard_weekly_goal => 'Wochenziel';
+
   @override
   String get dashboard_goal_reached => 'Ziel erreicht! Bleib dran.';
+
   @override
-  String dashboard_goal_remaining(String count) => 'Noch $count Sessions bis zu deinem Wochenziel.';
+  String dashboard_goal_remaining(String count) {
+    return 'Noch $count Sessions bis zu deinem Wochenziel.';
+  }
+
   @override
   String get explore_community_favorites => 'BELIEBT IN DER COMMUNITY';
+
   @override
   String get explore_top_ten_title => 'Die 10 beliebtesten Sessions';
+
   @override
-  String get explore_top_ten_subtitle => 'Basierend auf abgeschlossenen Sessions in Desk Workout';
+  String get explore_top_ten_subtitle =>
+      'Basierend auf abgeschlossenen Sessions in Desk Workout';
+
   @override
   String get explore_body_focus_heading => 'Körperbereich auswählen';
+
   @override
   String get insights_logged_time => 'Trainingszeit';
+
   @override
-  String insights_day_window(String count) => 'Zeitraum: $count Tage';
+  String insights_day_window(String count) {
+    return 'Zeitraum: $count Tage';
+  }
+
   @override
   String get insights_premium_heading => 'Deine Fortschritte im Detail';
+
   @override
-  String get insights_premium_body => 'Entdecke mit Premium deine Entwicklungen, Gewohnheiten und Fortschritte.';
+  String get insights_premium_body =>
+      'Entdecke mit Premium deine Entwicklungen, Gewohnheiten und Fortschritte.';
+
   @override
   String get premium_explore_cta => 'Premium entdecken';
+
   @override
   String get profile_your_space => 'DEIN BEREICH';
+
   @override
   String get premium_lifetime_note => 'Einmal zahlen · Dauerhaft nutzen';
+
   @override
   String get premium_benefit_sessions => 'Alle Recovery-Sessions';
+
   @override
   String get premium_benefit_programs => 'Alle angeleiteten Programme';
+
   @override
   String get premium_benefit_quick_fix => 'Alle Quick-Fix-Empfehlungen';
+
   @override
-  String get premium_benefit_insights => 'Auswertungen, Verlauf und gespeicherte Sessions';
+  String get premium_benefit_insights =>
+      'Auswertungen, Verlauf und gespeicherte Sessions';
+
   @override
   String get premium_is_active => 'Premium ist aktiviert';
+
   @override
-  String get premium_toolkit_ready => 'Alle Funktionen stehen dir jetzt zur Verfügung.';
+  String get premium_toolkit_ready =>
+      'Alle Funktionen stehen dir jetzt zur Verfügung.';
+
   @override
-  String get premium_hero_subtitle => 'Einmal zahlen und langfristig mehr für dein Wohlbefinden tun.';
+  String get premium_hero_subtitle =>
+      'Einmal zahlen und langfristig mehr für dein Wohlbefinden tun.';
+
   @override
   String get premium_active_label => 'Premium aktiviert';
+
   @override
   String get premium_lifetime_label => 'Premium auf Lebenszeit';
+
   @override
   String get premium_pay_once => 'Einmal zahlen';
+
   @override
   String get premium_access_ready => 'Dein Premium-Zugang ist aktiv.';
+
   @override
-  String get premium_no_subscription => 'Einmal zahlen, dauerhaft nutzen. Kein Abo.';
+  String get premium_no_subscription =>
+      'Einmal zahlen, dauerhaft nutzen. Kein Abo.';
+
   @override
-  String program_users_joined(String count) => '$count Personen machen mit';
+  String program_users_joined(String count) {
+    return '$count Personen machen mit';
+  }
+
   @override
   String get explore_title => 'Entdecken';
+
   @override
   String get explore_body_neck => 'Nacken & Schultern';
+
   @override
   String get explore_body_upper_back => 'Oberer Rücken';
+
   @override
   String get explore_body_lower_back => 'Unterer Rücken';
+
   @override
   String get explore_body_hips => 'Hüfte & Beine';
+
   @override
   String get explore_body_hands => 'Hände & Handgelenke';
+
   @override
   String get explore_body_default => 'Körperbereich';
+
   @override
   String get insights_recovery_label => 'Erholung';
+
   @override
   String get explore_level_signature => 'Besonders beliebt';
+
   @override
   String get explore_level_advanced => 'Fortgeschrittenes Training';
+
   @override
   String get explore_level_therapy => 'Gezieltes Training';
+
   @override
   String get explore_level_all => 'Alle Levels';
+
   @override
   String get dashboard_quick_fix_badge => 'SCHNELLHILFE';
+
   @override
   String get dashboard_quick_fix_cta => 'Bereich auswählen';
+
   @override
   String get program_mission_label => 'Einheit';
+
   @override
   String get common_min => 'Min.';
+
   @override
   String get program_short_session => 'Kurze Session';
+
   @override
   String get program_load_label => 'Belastung';
+
   @override
   String get program_recovery_label => 'Erholung';
+
   @override
   String get program_today_target => 'Dein heutiges Ziel';
+
   @override
   String get program_why_mission => 'Warum diese Einheit?';
+
   @override
   String get program_notice_after => 'Darauf kannst du danach achten';
+
   @override
   String get program_start_mission => 'Einheit starten';
+
   @override
   String get common_done => 'Erledigt';
+
   @override
   String get program_back_current_mission => 'Zurück zur aktuellen Einheit';
+
   @override
   String get insights_more_premium => 'Mehr Einblicke mit Premium';
+
   @override
-  String get insights_more_premium_body => 'Entdecke detaillierte Auswertungen und sieh deine Fortschritte auf einen Blick.';
+  String get insights_more_premium_body =>
+      'Entdecke detaillierte Auswertungen und sieh deine Fortschritte auf einen Blick.';
+
   @override
   String get program_user_joined_one => '1 Person macht mit';
+
   @override
   String get explore_group_neck_title => 'Nacken und Schultern verspannt?';
+
   @override
-  String get explore_group_upper_back_title => 'Verspannt zwischen den Schulterblättern?';
+  String get explore_group_upper_back_title =>
+      'Verspannt zwischen den Schulterblättern?';
+
   @override
   String get explore_group_lower_back_title => 'Entlaste deinen unteren Rücken';
+
   @override
   String get explore_group_hips_title => 'Hüfte steif vom Sitzen?';
+
   @override
   String get explore_group_hands_title => 'Hände und Handgelenke entlasten';
+
   @override
   String get explore_group_other_title => 'Mehr Bewegung, mehr Wohlbefinden';
+
   @override
-  String get explore_group_neck_subtitle => 'Sanfte Übungen für Nacken und Schultern';
+  String get explore_group_neck_subtitle =>
+      'Sanfte Übungen für Nacken und Schultern';
+
   @override
-  String get explore_group_upper_back_subtitle => 'Lockere deinen oberen Rücken nach der Schreibtischarbeit';
+  String get explore_group_upper_back_subtitle =>
+      'Lockere deinen oberen Rücken nach der Schreibtischarbeit';
+
   @override
-  String get explore_group_lower_back_subtitle => 'Wohltuende Bewegung für deinen Rücken';
+  String get explore_group_lower_back_subtitle =>
+      'Wohltuende Bewegung für deinen Rücken';
+
   @override
-  String get explore_group_hips_subtitle => 'Bring Hüfte und Beine wieder in Bewegung';
+  String get explore_group_hips_subtitle =>
+      'Bring Hüfte und Beine wieder in Bewegung';
+
   @override
-  String get explore_group_hands_subtitle => 'Kleine Bewegungen, die viel bewirken';
+  String get explore_group_hands_subtitle =>
+      'Kleine Bewegungen, die viel bewirken';
+
   @override
-  String get explore_group_other_subtitle => 'Entdecke neue Möglichkeiten, dich zu bewegen';
+  String get explore_group_other_subtitle =>
+      'Entdecke neue Möglichkeiten, dich zu bewegen';
+
   @override
   String get explore_show_less => 'Weniger anzeigen';
+
   @override
   String get explore_view_more => 'Mehr anzeigen';
+
   @override
   String get saved_collection_label => 'DEINE SAMMLUNG';
+
   @override
-  String get saved_collection_subtitle => 'Deine gespeicherten Übungen – jederzeit griffbereit.';
+  String get saved_collection_subtitle =>
+      'Deine gespeicherten Übungen – jederzeit griffbereit.';
+
   @override
   String get history_journey_label => 'DEIN VERLAUF';
+
   @override
-  String get history_journey_subtitle => 'Jede Session zählt. Hier siehst du deine Fortschritte.';
+  String get history_journey_subtitle =>
+      'Jede Session zählt. Hier siehst du deine Fortschritte.';
+
   @override
-  String common_session_count(String count) => '$count Sessions';
+  String common_session_count(String count) {
+    return '$count Sessions';
+  }
+
   @override
   String get program_milestone_label => 'Etappenziel';
+
   @override
-  String program_day_of_total_label(String day, String total) => 'Einheit $day von $total';
+  String program_day_of_total_label(String day, String total) {
+    return 'Einheit $day von $total';
+  }
+
   @override
   String get update_available_title => 'Update verfügbar';
+
   @override
   String get update_required_title => 'Update erforderlich';
+
   @override
   String get settings_rate_app => 'App bewerten';
 
@@ -3099,5 +3252,4 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get premium_discount_17 => '17 % Rabatt';
-
 }

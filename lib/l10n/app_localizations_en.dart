@@ -2254,6 +2254,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get dashboard_programs_title => 'Therapy journeys';
 
+  @override
+  String get common_view_all => 'View all';
 
   @override
   String get dashboard_program_discovery_pill_guided => 'Guided';
@@ -2795,248 +2797,392 @@ class AppLocalizationsEn extends AppLocalizations {
   String player_step_of(Object current, Object total) {
     return 'Step $current of $total';
   }
+
   @override
   String get dashboard_load_error_title => 'Could not load your activity';
+
   @override
-  String get dashboard_load_error_body => 'Your workout history is safe. Check your connection and retry.';
+  String get dashboard_load_error_body =>
+      'Your workout history is safe. Check your connection and retry.';
+
   @override
   String get program_sessions_title => 'Your sessions';
+
   @override
   String get program_card_label => 'GUIDED PROGRAM';
+
   @override
   String get program_card_open => 'View program';
+
   @override
-  String get quick_fix_no_match_hint => 'Try another body area or equipment option, or browse available sessions.';
+  String get quick_fix_no_match_hint =>
+      'Try another body area or equipment option, or browse available sessions.';
+
   @override
   String get quick_fix_browse_sessions => 'Explore sessions';
+
   @override
   String get profile_metric_completed => 'Completed';
+
   @override
   String get notification_open_phone_settings => 'Open settings';
+
   @override
   String get premium_loading_products => 'Loading price...';
+
   @override
   String get premium_purchase_processing => 'Processing...';
+
   @override
   String get premium_product_unavailable => 'Premium unavailable';
+
   @override
   String get player_journey_complete => 'Journey complete';
+
   @override
   String get player_phase_complete => 'Phase complete';
+
   @override
   String get player_mission_complete => 'Mission complete';
+
   @override
-  String get player_journey_complete_body => 'You completed the full therapy journey.';
+  String get player_journey_complete_body =>
+      'You completed the full therapy journey.';
+
   @override
-  String get player_phase_complete_body => 'This phase is complete. Your next phase is now ready.';
+  String get player_phase_complete_body =>
+      'This phase is complete. Your next phase is now ready.';
+
   @override
-  String get player_mission_complete_body => 'This mission is now part of your completed path.';
+  String get player_mission_complete_body =>
+      'This mission is now part of your completed path.';
+
   @override
   String get player_journey_progress => 'Journey progress';
+
   @override
   String get player_milestone_reached => 'Milestone reached';
+
   @override
   String get player_next_phase_unlocked => 'The next phase is unlocked';
+
   @override
   String get player_next_mission_unlocked => 'Next mission unlocked';
+
   @override
   String get player_view_completed_journey => 'View completed journey';
+
   @override
   String get player_back_to_journey => 'Back to journey';
+
   @override
   String get player_guidance_how_to => 'How to do it';
+
   @override
   String get player_guidance_goal => 'Goal';
+
   @override
   String get player_guidance_notice => 'What to notice';
+
   @override
   String get player_guidance_coach_cue => 'Coach cue';
+
   @override
   String get player_guidance_breathing => 'Breathing';
+
   @override
   String get player_guidance_coach_tip => 'Coach tip';
+
   @override
   String get player_guidance_safety => 'Safety';
+
   @override
   String get player_guidance_avoid_mistakes => 'Avoid these mistakes';
+
   @override
   String player_phase_named_complete_body(String phase) {
     return '$phase is complete. Your next phase is now ready.';
   }
+
   @override
   String player_mission_streak(String count) {
     return '$count mission streak';
   }
+
   @override
   String player_phase_unlocked_named(String phase) {
     return '$phase unlocked';
   }
-  @override
-  String get common_view_all => 'View all';
+
   @override
   String get premium_unlock_label => 'Unlock Premium';
+
   @override
   String get premium_one_payment_full_access => 'One payment. Full access.';
+
   @override
   String get quick_fix_unlock_all => 'Unlock all Quick Fix resets';
+
   @override
   String get dashboard_your_programs => 'Your programs';
+
   @override
   String get dashboard_weekly_goal => 'Weekly goal';
+
   @override
   String get dashboard_goal_reached => 'Goal reached. Keep your routine going.';
+
   @override
-  String dashboard_goal_remaining(String count) => '$count more sessions to reach your weekly goal.';
+  String dashboard_goal_remaining(String count) {
+    return '$count more sessions to reach your weekly goal.';
+  }
+
   @override
   String get explore_community_favorites => 'COMMUNITY FAVORITES';
+
   @override
   String get explore_top_ten_title => 'Top 10 most played sessions';
+
   @override
-  String get explore_top_ten_subtitle => 'Based on completed sessions across Desk Workout';
+  String get explore_top_ten_subtitle =>
+      'Based on completed sessions across Desk Workout';
+
   @override
   String get explore_body_focus_heading => 'Focus on an area';
+
   @override
   String get insights_logged_time => 'Logged time';
+
   @override
-  String insights_day_window(String count) => '$count-day period';
+  String insights_day_window(String count) {
+    return '$count-day period';
+  }
+
   @override
   String get insights_premium_heading => 'Your recovery, in detail';
+
   @override
-  String get insights_premium_body => 'Unlock your trends, patterns and progress with Premium.';
+  String get insights_premium_body =>
+      'Unlock your trends, patterns and progress with Premium.';
+
   @override
   String get premium_explore_cta => 'Explore Premium';
+
   @override
   String get profile_your_space => 'YOUR SPACE';
+
   @override
   String get premium_lifetime_note => 'One payment · Lifetime access';
+
   @override
   String get premium_benefit_sessions => 'Every recovery session';
+
   @override
   String get premium_benefit_programs => 'All guided programs';
+
   @override
   String get premium_benefit_quick_fix => 'Full Quick Fix recommendations';
+
   @override
   String get premium_benefit_insights => 'Insights, history and saved sessions';
+
   @override
   String get premium_is_active => 'Premium is active';
+
   @override
-  String get premium_toolkit_ready => 'Your complete recovery toolkit is ready.';
+  String get premium_toolkit_ready =>
+      'Your complete recovery toolkit is ready.';
+
   @override
-  String get premium_hero_subtitle => 'One payment. More ways to feel better at your desk.';
+  String get premium_hero_subtitle =>
+      'One payment. More ways to feel better at your desk.';
+
   @override
   String get premium_active_label => 'Premium active';
+
   @override
   String get premium_lifetime_label => 'Premium lifetime';
+
   @override
   String get premium_pay_once => 'Pay once';
+
   @override
   String get premium_access_ready => 'Your Premium access is ready.';
+
   @override
-  String get premium_no_subscription => 'Pay once. Keep access. No subscription.';
+  String get premium_no_subscription =>
+      'Pay once. Keep access. No subscription.';
+
   @override
-  String program_users_joined(String count) => '$count people joined';
+  String program_users_joined(String count) {
+    return '$count people joined';
+  }
+
   @override
   String get explore_title => 'Explore';
+
   @override
   String get explore_body_neck => 'Neck & shoulders';
+
   @override
   String get explore_body_upper_back => 'Upper back';
+
   @override
   String get explore_body_lower_back => 'Lower back';
+
   @override
   String get explore_body_hips => 'Hips & legs';
+
   @override
   String get explore_body_hands => 'Hands & wrists';
+
   @override
   String get explore_body_default => 'Body focus';
+
   @override
   String get insights_recovery_label => 'Recovery';
+
   @override
   String get explore_level_signature => 'Signature';
+
   @override
   String get explore_level_advanced => 'Advanced therapy';
+
   @override
   String get explore_level_therapy => 'Therapy';
+
   @override
   String get explore_level_all => 'All levels';
+
   @override
   String get dashboard_quick_fix_badge => 'QUICK FIX';
+
   @override
   String get dashboard_quick_fix_cta => 'Choose an area';
+
   @override
   String get program_mission_label => 'Mission';
+
   @override
   String get common_min => 'min';
+
   @override
   String get program_short_session => 'Short session';
+
   @override
   String get program_load_label => 'Load';
+
   @override
   String get program_recovery_label => 'Recovery';
+
   @override
   String get program_today_target => 'Today’s target';
+
   @override
   String get program_why_mission => 'Why this mission';
+
   @override
   String get program_notice_after => 'What to notice after';
+
   @override
   String get program_start_mission => 'Start mission';
+
   @override
   String get common_done => 'Done';
+
   @override
   String get program_back_current_mission => 'Back to current mission';
+
   @override
   String get insights_more_premium => 'More insights with Premium';
+
   @override
-  String get insights_more_premium_body => 'Unlock advanced analysis and your complete recovery picture.';
+  String get insights_more_premium_body =>
+      'Unlock advanced analysis and your complete recovery picture.';
+
   @override
   String get program_user_joined_one => '1 person joined';
+
   @override
   String get explore_group_neck_title => 'Neck & shoulders feel tight?';
+
   @override
-  String get explore_group_upper_back_title => 'Tension between your shoulders?';
+  String get explore_group_upper_back_title =>
+      'Tension between your shoulders?';
+
   @override
   String get explore_group_lower_back_title => 'Give your lower back a break';
+
   @override
   String get explore_group_hips_title => 'Hips stiff after sitting?';
+
   @override
   String get explore_group_hands_title => 'Hands & wrists need relief?';
+
   @override
   String get explore_group_other_title => 'Move and feel better';
+
   @override
-  String get explore_group_neck_subtitle => 'A reset for the neck and shoulders';
+  String get explore_group_neck_subtitle =>
+      'A reset for the neck and shoulders';
+
   @override
-  String get explore_group_upper_back_subtitle => 'Open up after a long day at your desk';
+  String get explore_group_upper_back_subtitle =>
+      'Open up after a long day at your desk';
+
   @override
-  String get explore_group_lower_back_subtitle => 'Comfortable movement for your back';
+  String get explore_group_lower_back_subtitle =>
+      'Comfortable movement for your back';
+
   @override
   String get explore_group_hips_subtitle => 'Loosen up your hips and legs';
+
   @override
-  String get explore_group_hands_subtitle => 'Small movements with a big difference';
+  String get explore_group_hands_subtitle =>
+      'Small movements with a big difference';
+
   @override
   String get explore_group_other_subtitle => 'Discover more ways to move';
+
   @override
   String get explore_show_less => 'Show less';
+
   @override
   String get explore_view_more => 'View more';
+
   @override
   String get saved_collection_label => 'YOUR COLLECTION';
+
   @override
-  String get saved_collection_subtitle => 'Your favorite resets, ready whenever you need them.';
+  String get saved_collection_subtitle =>
+      'Your favorite resets, ready whenever you need them.';
+
   @override
   String get history_journey_label => 'YOUR JOURNEY';
+
   @override
-  String get history_journey_subtitle => 'Every session is progress worth keeping track of.';
+  String get history_journey_subtitle =>
+      'Every session is progress worth keeping track of.';
+
   @override
-  String common_session_count(String count) => '$count Sessions';
+  String common_session_count(String count) {
+    return '$count sessions';
+  }
+
   @override
   String get program_milestone_label => 'Milestone';
+
   @override
-  String program_day_of_total_label(String day, String total) => 'Mission $day of $total';
+  String program_day_of_total_label(String day, String total) {
+    return 'Mission $day of $total';
+  }
+
   @override
   String get update_available_title => 'Update available';
+
   @override
   String get update_required_title => 'Update required';
+
   @override
   String get settings_rate_app => 'Rate the app';
 
@@ -3063,5 +3209,4 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get premium_discount_17 => '17% off';
-
 }

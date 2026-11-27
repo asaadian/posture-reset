@@ -4308,6 +4308,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'View all'**
+  String get common_view_all;
 
   /// No description provided for @dashboard_program_discovery_pill_guided.
   ///
@@ -5310,156 +5311,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Recovery route'**
   String get program_recovery_route;
-  String get update_available_title;
-  String get update_required_title;
-  String get program_milestone_label;
-  String program_day_of_total_label(String day, String total);
-  String get explore_group_neck_title;
-  String get explore_group_upper_back_title;
-  String get explore_group_lower_back_title;
-  String get explore_group_hips_title;
-  String get explore_group_hands_title;
-  String get explore_group_other_title;
-  String get explore_group_neck_subtitle;
-  String get explore_group_upper_back_subtitle;
-  String get explore_group_lower_back_subtitle;
-  String get explore_group_hips_subtitle;
-  String get explore_group_hands_subtitle;
-  String get explore_group_other_subtitle;
-  String get explore_show_less;
-  String get explore_view_more;
-  String get saved_collection_label;
-  String get saved_collection_subtitle;
-  String get history_journey_label;
-  String get history_journey_subtitle;
-  String common_session_count(String count);
-  String get insights_more_premium;
-  String get insights_more_premium_body;
-  String get program_user_joined_one;
-  String get dashboard_quick_fix_badge;
-  String get dashboard_quick_fix_cta;
-  String get program_mission_label;
-  String get common_min;
-  String get program_short_session;
-  String get program_load_label;
-  String get program_recovery_label;
-  String get program_today_target;
-  String get program_why_mission;
-  String get program_notice_after;
-  String get program_start_mission;
-  String get common_done;
-  String get program_back_current_mission;
-  String get explore_level_signature;
-  String get explore_level_advanced;
-  String get explore_level_therapy;
-  String get explore_level_all;
-  String program_users_joined(String count);
-  String get explore_title;
-  String get explore_body_neck;
-  String get explore_body_upper_back;
-  String get explore_body_lower_back;
-  String get explore_body_hips;
-  String get explore_body_hands;
-  String get explore_body_default;
-  String get insights_recovery_label;
-  String get premium_benefit_sessions;
-  String get premium_benefit_programs;
-  String get premium_benefit_quick_fix;
-  String get premium_benefit_insights;
-  String get premium_is_active;
-  String get premium_toolkit_ready;
-  String get premium_hero_subtitle;
-  String get premium_active_label;
-  String get premium_lifetime_label;
-  String get premium_pay_once;
-  String get premium_access_ready;
-  String get premium_no_subscription;
-  String get dashboard_your_programs;
-  String get dashboard_weekly_goal;
-  String get dashboard_goal_reached;
-  String dashboard_goal_remaining(String count);
-  String get explore_community_favorites;
-  String get explore_top_ten_title;
-  String get explore_top_ten_subtitle;
-  String get explore_body_focus_heading;
-  String get insights_logged_time;
-  String insights_day_window(String count);
-  String get insights_premium_heading;
-  String get insights_premium_body;
-  String get premium_explore_cta;
-  String get profile_your_space;
-  String get premium_lifetime_note;
-  String get common_view_all;
-  String get premium_unlock_label;
-  String get premium_one_payment_full_access;
-  String get quick_fix_unlock_all;
-  String player_phase_unlocked_named(String phase);
-  String player_mission_streak(String count);
-  String player_phase_named_complete_body(String phase);
-  /// Localized UI string: dashboard_load_error_title.
-  String get dashboard_load_error_title;
-  /// Localized UI string: dashboard_load_error_body.
-  String get dashboard_load_error_body;
-  /// Localized UI string: program_sessions_title.
-  String get program_sessions_title;
-  /// Localized UI string: program_card_label.
-  String get program_card_label;
-  /// Localized UI string: program_card_open.
-  String get program_card_open;
-  /// Localized UI string: quick_fix_no_match_hint.
-  String get quick_fix_no_match_hint;
-  /// Localized UI string: quick_fix_browse_sessions.
-  String get quick_fix_browse_sessions;
-  /// Localized UI string: profile_metric_completed.
-  String get profile_metric_completed;
-  /// Localized UI string: notification_open_phone_settings.
-  String get notification_open_phone_settings;
-  /// Localized UI string: premium_loading_products.
-  String get premium_loading_products;
-  /// Localized UI string: premium_purchase_processing.
-  String get premium_purchase_processing;
-  /// Localized UI string: premium_product_unavailable.
-  String get premium_product_unavailable;
-  /// Localized UI string: player_journey_complete.
-  String get player_journey_complete;
-  /// Localized UI string: player_phase_complete.
-  String get player_phase_complete;
-  /// Localized UI string: player_mission_complete.
-  String get player_mission_complete;
-  /// Localized UI string: player_journey_complete_body.
-  String get player_journey_complete_body;
-  /// Localized UI string: player_phase_complete_body.
-  String get player_phase_complete_body;
-  /// Localized UI string: player_mission_complete_body.
-  String get player_mission_complete_body;
-  /// Localized UI string: player_journey_progress.
-  String get player_journey_progress;
-  /// Localized UI string: player_milestone_reached.
-  String get player_milestone_reached;
-  /// Localized UI string: player_next_phase_unlocked.
-  String get player_next_phase_unlocked;
-  /// Localized UI string: player_next_mission_unlocked.
-  String get player_next_mission_unlocked;
-  /// Localized UI string: player_view_completed_journey.
-  String get player_view_completed_journey;
-  /// Localized UI string: player_back_to_journey.
-  String get player_back_to_journey;
-  /// Localized UI string: player_guidance_how_to.
-  String get player_guidance_how_to;
-  /// Localized UI string: player_guidance_goal.
-  String get player_guidance_goal;
-  /// Localized UI string: player_guidance_notice.
-  String get player_guidance_notice;
-  /// Localized UI string: player_guidance_coach_cue.
-  String get player_guidance_coach_cue;
-  /// Localized UI string: player_guidance_breathing.
-  String get player_guidance_breathing;
-  /// Localized UI string: player_guidance_coach_tip.
-  String get player_guidance_coach_tip;
-  /// Localized UI string: player_guidance_safety.
-  String get player_guidance_safety;
-  /// Localized UI string: player_guidance_avoid_mistakes.
-  String get player_guidance_avoid_mistakes;
 
   /// No description provided for @insights_active_suffix.
   ///
@@ -5478,14 +5329,761 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Step {current} of {total}'**
   String player_step_of(Object current, Object total);
+
+  /// No description provided for @dashboard_load_error_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your activity'**
+  String get dashboard_load_error_title;
+
+  /// No description provided for @dashboard_load_error_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Your workout history is safe. Check your connection and retry.'**
+  String get dashboard_load_error_body;
+
+  /// No description provided for @program_sessions_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your sessions'**
+  String get program_sessions_title;
+
+  /// No description provided for @program_card_label.
+  ///
+  /// In en, this message translates to:
+  /// **'GUIDED PROGRAM'**
+  String get program_card_label;
+
+  /// No description provided for @program_card_open.
+  ///
+  /// In en, this message translates to:
+  /// **'View program'**
+  String get program_card_open;
+
+  /// No description provided for @quick_fix_no_match_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another body area or equipment option, or browse available sessions.'**
+  String get quick_fix_no_match_hint;
+
+  /// No description provided for @quick_fix_browse_sessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore sessions'**
+  String get quick_fix_browse_sessions;
+
+  /// No description provided for @profile_metric_completed.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get profile_metric_completed;
+
+  /// No description provided for @notification_open_phone_settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get notification_open_phone_settings;
+
+  /// No description provided for @premium_loading_products.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading price...'**
+  String get premium_loading_products;
+
+  /// No description provided for @premium_purchase_processing.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing...'**
+  String get premium_purchase_processing;
+
+  /// No description provided for @premium_product_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium unavailable'**
+  String get premium_product_unavailable;
+
+  /// No description provided for @player_journey_complete.
+  ///
+  /// In en, this message translates to:
+  /// **'Journey complete'**
+  String get player_journey_complete;
+
+  /// No description provided for @player_phase_complete.
+  ///
+  /// In en, this message translates to:
+  /// **'Phase complete'**
+  String get player_phase_complete;
+
+  /// No description provided for @player_mission_complete.
+  ///
+  /// In en, this message translates to:
+  /// **'Mission complete'**
+  String get player_mission_complete;
+
+  /// No description provided for @player_journey_complete_body.
+  ///
+  /// In en, this message translates to:
+  /// **'You completed the full therapy journey.'**
+  String get player_journey_complete_body;
+
+  /// No description provided for @player_phase_complete_body.
+  ///
+  /// In en, this message translates to:
+  /// **'This phase is complete. Your next phase is now ready.'**
+  String get player_phase_complete_body;
+
+  /// No description provided for @player_mission_complete_body.
+  ///
+  /// In en, this message translates to:
+  /// **'This mission is now part of your completed path.'**
+  String get player_mission_complete_body;
+
+  /// No description provided for @player_journey_progress.
+  ///
+  /// In en, this message translates to:
+  /// **'Journey progress'**
+  String get player_journey_progress;
+
+  /// No description provided for @player_milestone_reached.
+  ///
+  /// In en, this message translates to:
+  /// **'Milestone reached'**
+  String get player_milestone_reached;
+
+  /// No description provided for @player_next_phase_unlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'The next phase is unlocked'**
+  String get player_next_phase_unlocked;
+
+  /// No description provided for @player_next_mission_unlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Next mission unlocked'**
+  String get player_next_mission_unlocked;
+
+  /// No description provided for @player_view_completed_journey.
+  ///
+  /// In en, this message translates to:
+  /// **'View completed journey'**
+  String get player_view_completed_journey;
+
+  /// No description provided for @player_back_to_journey.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to journey'**
+  String get player_back_to_journey;
+
+  /// No description provided for @player_guidance_how_to.
+  ///
+  /// In en, this message translates to:
+  /// **'How to do it'**
+  String get player_guidance_how_to;
+
+  /// No description provided for @player_guidance_goal.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal'**
+  String get player_guidance_goal;
+
+  /// No description provided for @player_guidance_notice.
+  ///
+  /// In en, this message translates to:
+  /// **'What to notice'**
+  String get player_guidance_notice;
+
+  /// No description provided for @player_guidance_coach_cue.
+  ///
+  /// In en, this message translates to:
+  /// **'Coach cue'**
+  String get player_guidance_coach_cue;
+
+  /// No description provided for @player_guidance_breathing.
+  ///
+  /// In en, this message translates to:
+  /// **'Breathing'**
+  String get player_guidance_breathing;
+
+  /// No description provided for @player_guidance_coach_tip.
+  ///
+  /// In en, this message translates to:
+  /// **'Coach tip'**
+  String get player_guidance_coach_tip;
+
+  /// No description provided for @player_guidance_safety.
+  ///
+  /// In en, this message translates to:
+  /// **'Safety'**
+  String get player_guidance_safety;
+
+  /// No description provided for @player_guidance_avoid_mistakes.
+  ///
+  /// In en, this message translates to:
+  /// **'Avoid these mistakes'**
+  String get player_guidance_avoid_mistakes;
+
+  /// No description provided for @player_phase_named_complete_body.
+  ///
+  /// In en, this message translates to:
+  /// **'{phase} is complete. Your next phase is now ready.'**
+  String player_phase_named_complete_body(String phase);
+
+  /// No description provided for @player_mission_streak.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} mission streak'**
+  String player_mission_streak(String count);
+
+  /// No description provided for @player_phase_unlocked_named.
+  ///
+  /// In en, this message translates to:
+  /// **'{phase} unlocked'**
+  String player_phase_unlocked_named(String phase);
+
+  /// No description provided for @premium_unlock_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock Premium'**
+  String get premium_unlock_label;
+
+  /// No description provided for @premium_one_payment_full_access.
+  ///
+  /// In en, this message translates to:
+  /// **'One payment. Full access.'**
+  String get premium_one_payment_full_access;
+
+  /// No description provided for @quick_fix_unlock_all.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock all Quick Fix resets'**
+  String get quick_fix_unlock_all;
+
+  /// No description provided for @dashboard_your_programs.
+  ///
+  /// In en, this message translates to:
+  /// **'Your programs'**
+  String get dashboard_your_programs;
+
+  /// No description provided for @dashboard_weekly_goal.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly goal'**
+  String get dashboard_weekly_goal;
+
+  /// No description provided for @dashboard_goal_reached.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal reached. Keep your routine going.'**
+  String get dashboard_goal_reached;
+
+  /// No description provided for @dashboard_goal_remaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} more sessions to reach your weekly goal.'**
+  String dashboard_goal_remaining(String count);
+
+  /// No description provided for @explore_community_favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'COMMUNITY FAVORITES'**
+  String get explore_community_favorites;
+
+  /// No description provided for @explore_top_ten_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Top 10 most played sessions'**
+  String get explore_top_ten_title;
+
+  /// No description provided for @explore_top_ten_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Based on completed sessions across Desk Workout'**
+  String get explore_top_ten_subtitle;
+
+  /// No description provided for @explore_body_focus_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus on an area'**
+  String get explore_body_focus_heading;
+
+  /// No description provided for @insights_logged_time.
+  ///
+  /// In en, this message translates to:
+  /// **'Logged time'**
+  String get insights_logged_time;
+
+  /// No description provided for @insights_day_window.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}-day period'**
+  String insights_day_window(String count);
+
+  /// No description provided for @insights_premium_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Your recovery, in detail'**
+  String get insights_premium_heading;
+
+  /// No description provided for @insights_premium_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock your trends, patterns and progress with Premium.'**
+  String get insights_premium_body;
+
+  /// No description provided for @premium_explore_cta.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore Premium'**
+  String get premium_explore_cta;
+
+  /// No description provided for @profile_your_space.
+  ///
+  /// In en, this message translates to:
+  /// **'YOUR SPACE'**
+  String get profile_your_space;
+
+  /// No description provided for @premium_lifetime_note.
+  ///
+  /// In en, this message translates to:
+  /// **'One payment · Lifetime access'**
+  String get premium_lifetime_note;
+
+  /// No description provided for @premium_benefit_sessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Every recovery session'**
+  String get premium_benefit_sessions;
+
+  /// No description provided for @premium_benefit_programs.
+  ///
+  /// In en, this message translates to:
+  /// **'All guided programs'**
+  String get premium_benefit_programs;
+
+  /// No description provided for @premium_benefit_quick_fix.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Quick Fix recommendations'**
+  String get premium_benefit_quick_fix;
+
+  /// No description provided for @premium_benefit_insights.
+  ///
+  /// In en, this message translates to:
+  /// **'Insights, history and saved sessions'**
+  String get premium_benefit_insights;
+
+  /// No description provided for @premium_is_active.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium is active'**
+  String get premium_is_active;
+
+  /// No description provided for @premium_toolkit_ready.
+  ///
+  /// In en, this message translates to:
+  /// **'Your complete recovery toolkit is ready.'**
+  String get premium_toolkit_ready;
+
+  /// No description provided for @premium_hero_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'One payment. More ways to feel better at your desk.'**
+  String get premium_hero_subtitle;
+
+  /// No description provided for @premium_active_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium active'**
+  String get premium_active_label;
+
+  /// No description provided for @premium_lifetime_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium lifetime'**
+  String get premium_lifetime_label;
+
+  /// No description provided for @premium_pay_once.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay once'**
+  String get premium_pay_once;
+
+  /// No description provided for @premium_access_ready.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Premium access is ready.'**
+  String get premium_access_ready;
+
+  /// No description provided for @premium_no_subscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay once. Keep access. No subscription.'**
+  String get premium_no_subscription;
+
+  /// No description provided for @program_users_joined.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} people joined'**
+  String program_users_joined(String count);
+
+  /// No description provided for @explore_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore'**
+  String get explore_title;
+
+  /// No description provided for @explore_body_neck.
+  ///
+  /// In en, this message translates to:
+  /// **'Neck & shoulders'**
+  String get explore_body_neck;
+
+  /// No description provided for @explore_body_upper_back.
+  ///
+  /// In en, this message translates to:
+  /// **'Upper back'**
+  String get explore_body_upper_back;
+
+  /// No description provided for @explore_body_lower_back.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower back'**
+  String get explore_body_lower_back;
+
+  /// No description provided for @explore_body_hips.
+  ///
+  /// In en, this message translates to:
+  /// **'Hips & legs'**
+  String get explore_body_hips;
+
+  /// No description provided for @explore_body_hands.
+  ///
+  /// In en, this message translates to:
+  /// **'Hands & wrists'**
+  String get explore_body_hands;
+
+  /// No description provided for @explore_body_default.
+  ///
+  /// In en, this message translates to:
+  /// **'Body focus'**
+  String get explore_body_default;
+
+  /// No description provided for @insights_recovery_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery'**
+  String get insights_recovery_label;
+
+  /// No description provided for @explore_level_signature.
+  ///
+  /// In en, this message translates to:
+  /// **'Signature'**
+  String get explore_level_signature;
+
+  /// No description provided for @explore_level_advanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced therapy'**
+  String get explore_level_advanced;
+
+  /// No description provided for @explore_level_therapy.
+  ///
+  /// In en, this message translates to:
+  /// **'Therapy'**
+  String get explore_level_therapy;
+
+  /// No description provided for @explore_level_all.
+  ///
+  /// In en, this message translates to:
+  /// **'All levels'**
+  String get explore_level_all;
+
+  /// No description provided for @dashboard_quick_fix_badge.
+  ///
+  /// In en, this message translates to:
+  /// **'QUICK FIX'**
+  String get dashboard_quick_fix_badge;
+
+  /// No description provided for @dashboard_quick_fix_cta.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an area'**
+  String get dashboard_quick_fix_cta;
+
+  /// No description provided for @program_mission_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Mission'**
+  String get program_mission_label;
+
+  /// No description provided for @common_min.
+  ///
+  /// In en, this message translates to:
+  /// **'min'**
+  String get common_min;
+
+  /// No description provided for @program_short_session.
+  ///
+  /// In en, this message translates to:
+  /// **'Short session'**
+  String get program_short_session;
+
+  /// No description provided for @program_load_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Load'**
+  String get program_load_label;
+
+  /// No description provided for @program_recovery_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery'**
+  String get program_recovery_label;
+
+  /// No description provided for @program_today_target.
+  ///
+  /// In en, this message translates to:
+  /// **'Today’s target'**
+  String get program_today_target;
+
+  /// No description provided for @program_why_mission.
+  ///
+  /// In en, this message translates to:
+  /// **'Why this mission'**
+  String get program_why_mission;
+
+  /// No description provided for @program_notice_after.
+  ///
+  /// In en, this message translates to:
+  /// **'What to notice after'**
+  String get program_notice_after;
+
+  /// No description provided for @program_start_mission.
+  ///
+  /// In en, this message translates to:
+  /// **'Start mission'**
+  String get program_start_mission;
+
+  /// No description provided for @common_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get common_done;
+
+  /// No description provided for @program_back_current_mission.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to current mission'**
+  String get program_back_current_mission;
+
+  /// No description provided for @insights_more_premium.
+  ///
+  /// In en, this message translates to:
+  /// **'More insights with Premium'**
+  String get insights_more_premium;
+
+  /// No description provided for @insights_more_premium_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock advanced analysis and your complete recovery picture.'**
+  String get insights_more_premium_body;
+
+  /// No description provided for @program_user_joined_one.
+  ///
+  /// In en, this message translates to:
+  /// **'1 person joined'**
+  String get program_user_joined_one;
+
+  /// No description provided for @explore_group_neck_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Neck & shoulders feel tight?'**
+  String get explore_group_neck_title;
+
+  /// No description provided for @explore_group_upper_back_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Tension between your shoulders?'**
+  String get explore_group_upper_back_title;
+
+  /// No description provided for @explore_group_lower_back_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Give your lower back a break'**
+  String get explore_group_lower_back_title;
+
+  /// No description provided for @explore_group_hips_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Hips stiff after sitting?'**
+  String get explore_group_hips_title;
+
+  /// No description provided for @explore_group_hands_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Hands & wrists need relief?'**
+  String get explore_group_hands_title;
+
+  /// No description provided for @explore_group_other_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Move and feel better'**
+  String get explore_group_other_title;
+
+  /// No description provided for @explore_group_neck_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A reset for the neck and shoulders'**
+  String get explore_group_neck_subtitle;
+
+  /// No description provided for @explore_group_upper_back_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open up after a long day at your desk'**
+  String get explore_group_upper_back_subtitle;
+
+  /// No description provided for @explore_group_lower_back_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Comfortable movement for your back'**
+  String get explore_group_lower_back_subtitle;
+
+  /// No description provided for @explore_group_hips_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Loosen up your hips and legs'**
+  String get explore_group_hips_subtitle;
+
+  /// No description provided for @explore_group_hands_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Small movements with a big difference'**
+  String get explore_group_hands_subtitle;
+
+  /// No description provided for @explore_group_other_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover more ways to move'**
+  String get explore_group_other_subtitle;
+
+  /// No description provided for @explore_show_less.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get explore_show_less;
+
+  /// No description provided for @explore_view_more.
+  ///
+  /// In en, this message translates to:
+  /// **'View more'**
+  String get explore_view_more;
+
+  /// No description provided for @saved_collection_label.
+  ///
+  /// In en, this message translates to:
+  /// **'YOUR COLLECTION'**
+  String get saved_collection_label;
+
+  /// No description provided for @saved_collection_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your favorite resets, ready whenever you need them.'**
+  String get saved_collection_subtitle;
+
+  /// No description provided for @history_journey_label.
+  ///
+  /// In en, this message translates to:
+  /// **'YOUR JOURNEY'**
+  String get history_journey_label;
+
+  /// No description provided for @history_journey_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Every session is progress worth keeping track of.'**
+  String get history_journey_subtitle;
+
+  /// No description provided for @common_session_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} sessions'**
+  String common_session_count(String count);
+
+  /// No description provided for @program_milestone_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Milestone'**
+  String get program_milestone_label;
+
+  /// No description provided for @program_day_of_total_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Mission {day} of {total}'**
+  String program_day_of_total_label(String day, String total);
+
+  /// No description provided for @update_available_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Update available'**
+  String get update_available_title;
+
+  /// No description provided for @update_required_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Update required'**
+  String get update_required_title;
+
+  /// No description provided for @settings_rate_app.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate the app'**
   String get settings_rate_app;
+
+  /// No description provided for @engagement_rate_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate Desk Workout'**
   String get engagement_rate_title;
+
+  /// No description provided for @engagement_rate_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Share your experience on Google Play.'**
   String get engagement_rate_body;
+
+  /// No description provided for @engagement_later.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
   String get engagement_later;
+
+  /// No description provided for @engagement_rate_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate app'**
   String get engagement_rate_action;
+
+  /// No description provided for @engagement_offer_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Launch offer'**
   String get engagement_offer_title;
+
+  /// No description provided for @engagement_offer_action.
+  ///
+  /// In en, this message translates to:
+  /// **'View Core Access'**
   String get engagement_offer_action;
+
+  /// No description provided for @premium_previous_price.
+  ///
+  /// In en, this message translates to:
+  /// **'€30.00'**
   String get premium_previous_price;
+
+  /// No description provided for @premium_discount_17.
+  ///
+  /// In en, this message translates to:
+  /// **'17% off'**
   String get premium_discount_17;
 }
 

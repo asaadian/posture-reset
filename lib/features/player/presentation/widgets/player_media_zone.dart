@@ -138,7 +138,6 @@ class _PlayerMediaZoneState extends State<PlayerMediaZone> {
                       _PosterImage(
                         posterUrl: resolvedPosterUrl,
                         fit: widget.mediaFit,
-                        onReady: widget.onMediaReady,
                       )
                     else
                       _CalmMotionFallback(

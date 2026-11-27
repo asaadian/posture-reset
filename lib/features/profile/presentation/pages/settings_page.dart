@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/analytics/analytics_consent.dart';
 import '../../../../core/localization/app_locale_controller.dart';
@@ -521,6 +522,22 @@ class _SupportLegalSection extends ConsumerWidget {
           value: ref.watch(analyticsConsentProvider) == AnalyticsConsentStatus.granted,
           onChanged: (enabled) {
             ref.read(analyticsConsentProvider.notifier).choose(enabled);
+          },
+        ),
+        const SizedBox(height: 8),
+        _ActionRow(
+          icon: Icons.star_outline_rounded,
+          title: t.get('settings_rate_app', fallback: 'Rate the app'),
+          subtitle: 'Google Play',
+          onTap: () async {
+            final opened = await launchUrl(
+              Uri.parse('https://play.google.com/store/apps/details?id=com.weglabs.posturereset'),
+              mode: LaunchMode.externalApplication,
+            );
+            if (opened) {
+              final prefs = await SharedPreferences.getInstance();
+              await prefs.setBool('play_store_rating_opened_v1', true);
+            }
           },
         ),
         const SizedBox(height: 8),

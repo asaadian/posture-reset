@@ -1053,4 +1053,12 @@
   },
   "update_available_title": "Update verfügbar",
   "update_required_title": "Update erforderlich"
+,
+  "settings_rate_app": "App bewerten",
+  "engagement_rate_title": "Desk Workout bewerten",
+  "engagement_rate_body": "Teile deine Erfahrung auf Google Play.",
+  "engagement_later": "Nicht jetzt",
+  "engagement_rate_action": "App bewerten",
+  "engagement_offer_title": "Einführungsangebot",
+  "engagement_offer_action": "Core Access ansehen"
 }

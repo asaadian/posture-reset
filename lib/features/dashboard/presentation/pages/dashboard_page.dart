@@ -1,10 +1,11 @@
 // lib/features/dashboard/presentation/pages/dashboard_page.dart
 
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../../../billing/application/billing_providers.dart';
 
 import '../../../../core/app_data/app_data_reset_signal.dart';
@@ -63,10 +64,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
       if (user == null || access == null || dashboard == null) return;
       final now = DateTime.now().millisecondsSinceEpoch;
       final offerKey = 'launch_offer_v1_${user.id}';
-      final rateKey = 'rate_prompt_v1_${user.id}';
-      final rateOpened = prefs.getBool('play_store_rating_opened_v1') ?? false;
       final offerDue = now - (prefs.getInt(offerKey) ?? 0) >= const Duration(days: 7).inMilliseconds;
-      final rateDue = now - (prefs.getInt(rateKey) ?? 0) >= const Duration(days: 30).inMilliseconds;
       final product = ref.read(billingControllerProvider).state.selectedProduct;
       const offerEnabled = bool.fromEnvironment('DESK_LAUNCH_OFFER_ENABLED', defaultValue: false);
       final canOffer = offerEnabled && !access.hasCoreAccess && offerDue &&
@@ -85,58 +83,69 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
         _shownEngagement = true;
         await prefs.setInt(offerKey, now);
         if (!mounted) return;
-        final open = await showModalBottomSheet<bool>(
+        final open = await showGeneralDialog<bool>(
           context: context,
-          isScrollControlled: true,
-          useSafeArea: true,
-          builder: (sheetContext) => SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(12),
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Row(children: [
-                  Expanded(child: Text(t.get('engagement_offer_title', fallback: 'Launch offer'))),
-                  IconButton(onPressed: () => Navigator.pop(sheetContext, false),
-                    tooltip: t.get('engagement_later', fallback: 'Not now'), icon: const Icon(Icons.close)),
-                ]),
-                ConstrainedBox(
-                  constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(sheetContext).height * .70),
-                  child: GestureDetector(
-                    onTap: () => Navigator.pop(sheetContext, true),
-                    child: Image(image: image, fit: BoxFit.contain),
+          barrierDismissible: true,
+          barrierLabel: t.get('engagement_later', fallback: 'Not now'),
+          barrierColor: Colors.black54,
+          transitionDuration: const Duration(milliseconds: 300),
+          pageBuilder: (dialogContext, _, __) => BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 9, sigmaY: 9),
+            child: SafeArea(
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: 310,
+                      maxHeight: MediaQuery.sizeOf(dialogContext).height * .62,
+                    ),
+                    child: Material(
+                      color: Colors.transparent,
+                      child: Stack(
+                        alignment: Alignment.topRight,
+                        children: [
+                          Semantics(
+                            button: true,
+                            label: t.get('engagement_offer_action', fallback: 'View Core Access'),
+                            child: GestureDetector(
+                              onTap: () => Navigator.pop(dialogContext, true),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(20),
+                                child: Image(image: image, fit: BoxFit.contain),
+                              ),
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.all(6),
+                            child: IconButton(
+                              style: IconButton.styleFrom(
+                                backgroundColor: Colors.black87,
+                                foregroundColor: Colors.white,
+                              ),
+                              tooltip: t.get('engagement_later', fallback: 'Not now'),
+                              onPressed: () => Navigator.pop(dialogContext, false),
+                              icon: const Icon(Icons.close),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
-                const SizedBox(height: 8),
-                FilledButton(onPressed: () => Navigator.pop(sheetContext, true),
-                  child: Text(t.get('engagement_offer_action', fallback: 'View Core Access'))),
-              ]),
+              ),
+            ),
+          ),
+          transitionBuilder: (_, animation, __, child) => FadeTransition(
+            opacity: animation,
+            child: SlideTransition(
+              position: Tween(begin: const Offset(0, .12), end: Offset.zero)
+                  .animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic)),
+              child: child,
             ),
           ),
         );
         if (mounted && open == true) context.pushNamed('premium');
-      } else if (!rateOpened && rateDue && dashboard.completedSessionsThisWeek >= 3) {
-        _shownEngagement = true;
-        await prefs.setInt(rateKey, now);
-        if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
-        final open = await showDialog<bool>(
-          context: context,
-          builder: (dialogContext) => AlertDialog(
-            icon: const Icon(Icons.star_outline_rounded),
-            title: Text(t.get('engagement_rate_title', fallback: 'Rate Desk Workout')),
-            content: Text(t.get('engagement_rate_body', fallback: 'Share your experience on Google Play.')),
-            actions: [
-              TextButton(onPressed: () => Navigator.pop(dialogContext, false),
-                child: Text(t.get('engagement_later', fallback: 'Not now'))),
-              FilledButton(onPressed: () => Navigator.pop(dialogContext, true),
-                child: Text(t.get('engagement_rate_action', fallback: 'Rate app'))),
-            ],
-          ),
-        );
-        if (open == true && await launchUrl(
-          Uri.parse('https://play.google.com/store/apps/details?id=com.weglabs.posturereset'),
-          mode: LaunchMode.externalApplication,
-        )) {
-          await prefs.setBool('play_store_rating_opened_v1', true);
-        }
       }
     } catch (error) {
       debugPrint('Engagement prompt: $error');

@@ -3058,4 +3058,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get engagement_offer_action => 'View Core Access';
 
+  @override
+  String get premium_previous_price => '€30.00';
+
+  @override
+  String get premium_discount_17 => '17% off';
+
 }

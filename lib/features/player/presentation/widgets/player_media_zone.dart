@@ -25,6 +25,7 @@ class PlayerMediaZone extends StatefulWidget {
     this.isCompleted = false,
     this.fillAvailableHeight = false,
     this.mediaFit = BoxFit.contain,
+    this.onMediaReady,
   });
 
   final String stepTitle;
@@ -56,6 +57,7 @@ class PlayerMediaZone extends StatefulWidget {
   /// into a taller viewport.
   final bool fillAvailableHeight;
   final BoxFit mediaFit;
+  final VoidCallback? onMediaReady;
 
   @override
   State<PlayerMediaZone> createState() => _PlayerMediaZoneState();
@@ -130,11 +132,13 @@ class _PlayerMediaZoneState extends State<PlayerMediaZone> {
                         isPaused: widget.isPaused || widget.isCompleted || _fullscreenOpen,
                         muted: _muted,
                         fit: widget.mediaFit,
+                        onReady: widget.onMediaReady,
                       )
                     else if (resolvedPosterUrl != null)
                       _PosterImage(
                         posterUrl: resolvedPosterUrl,
                         fit: widget.mediaFit,
+                        onReady: widget.onMediaReady,
                       )
                     else
                       _CalmMotionFallback(
@@ -203,6 +207,7 @@ class _PlayerMediaZoneState extends State<PlayerMediaZone> {
                                   _fullscreenOpen,
                               muted: _muted,
                               fit: widget.mediaFit,
+                              onReady: widget.onMediaReady,
                             )
                           else if (resolvedPosterUrl != null)
                             _PosterImage(
@@ -305,6 +310,7 @@ class _LoopingStepVideo extends StatefulWidget {
     required this.isPaused,
     required this.muted,
     required this.fit,
+    this.onReady,
   });
 
   final String videoUrl;
@@ -312,6 +318,7 @@ class _LoopingStepVideo extends StatefulWidget {
   final bool isPaused;
   final bool muted;
   final BoxFit fit;
+  final VoidCallback? onReady;
 
   @override
   State<_LoopingStepVideo> createState() => _LoopingStepVideoState();
@@ -360,6 +367,7 @@ class _LoopingStepVideoState extends State<_LoopingStepVideo> {
 
       if (!mounted) return;
       setState(() {});
+      widget.onReady?.call();
       await _syncPlayback();
     } catch (_) {
       if (mounted) setState(() => _hasError = true);

@@ -22,3 +22,12 @@ subprojects {
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
+
+// Keep PostHog Flutter 5.24.0 compatible with the native Android SDK.
+subprojects {
+    configurations.configureEach {
+        resolutionStrategy {
+            force("com.posthog:posthog-android:3.38.0")
+        }
+    }
+}

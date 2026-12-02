@@ -3026,6 +3026,9 @@ abstract class AppLocalizations {
   /// **'Change photo'**
   String get profile_change_photo_cta;
 
+  /// Choose a built-in profile avatar.
+  String get profile_choose_avatar;
+
   /// No description provided for @profile_remove_photo_cta.
   ///
   /// In en, this message translates to:

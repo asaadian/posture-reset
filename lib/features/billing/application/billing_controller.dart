@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 
 import '../../../core/analytics/analytics_event.dart';
+import '../../../core/config/app_env.dart';
 import '../../../core/analytics/analytics_providers.dart';
 import '../../access/application/access_providers.dart';
 import '../domain/billing_models.dart';
@@ -86,7 +87,7 @@ class BillingController extends ChangeNotifier {
       BillingProductDetails? selectedProduct;
 
       for (final product in products) {
-        if (productIds.contains(product.id)) {
+        if (product.id == AppEnv.coreAccessProductId) {
           selectedProduct = product;
           break;
         }
@@ -128,16 +129,23 @@ class BillingController extends ChangeNotifier {
 
   Future<void> purchaseCoreAccess({
     String sourceSurface = AnalyticsSurfaces.premium,
+    String? productId,
   }) async {
     if (_state.isBusy) {
       return;
     }
 
-    var product = _state.selectedProduct;
-
+    final requestedId = productId ?? AppEnv.coreAccessProductId;
+    BillingProductDetails? findProduct() {
+      for (final item in _state.products) {
+        if (item.id == requestedId) return item;
+      }
+      return null;
+    }
+    var product = findProduct();
     if (product == null) {
       await loadProducts();
-      product = _state.selectedProduct;
+      product = findProduct();
     }
 
     if (product == null) {

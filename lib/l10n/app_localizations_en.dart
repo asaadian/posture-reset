@@ -1557,6 +1557,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Profile could not be updated. Please try again.';
 
   @override
+  String get profile_choose_avatar => 'Choose an avatar';
+
+  @override
   String get profile_change_photo_cta => 'Change photo';
 
   @override

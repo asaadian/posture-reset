@@ -1067,6 +1067,10 @@ class _GeneratedAppTextReader extends AppTextReader {
         return _t.profile_avatar_updated;
       case 'profile_edit_error':
         return _t.profile_edit_error;
+      case 'premium_plan_monthly':
+        return _t.premium_plan_monthly;
+      case 'premium_plan_coming_soon':
+        return _t.premium_plan_coming_soon;
       case 'profile_choose_avatar':
         return _t.profile_choose_avatar;
       case 'profile_change_photo_cta':

@@ -3,6 +3,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
@@ -1283,6 +1284,24 @@ class _EditProfileSheetState extends ConsumerState<_EditProfileSheet> {
     }
   }
 
+  Future<void> _chooseAvatar(int index) async {
+    setState(() => _saving = true);
+    try {
+      final data = await rootBundle.load('assets/images/avatars/$index.png');
+      final updated = await ref.read(profileActionsControllerProvider).uploadAvatar(
+        bytes: data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+        extension: 'png',
+        contentType: 'image/png',
+      );
+      if (!mounted) return;
+      setState(() => _avatarUrl = updated?.avatarUrl);
+    } catch (_) {
+      if (mounted) _showError();
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
   Future<void> _removePhoto() async {
     setState(() => _saving = true);
     try {
@@ -1371,6 +1390,27 @@ class _EditProfileSheetState extends ConsumerState<_EditProfileSheet> {
                             label: Text(t.get('profile_remove_photo_cta', fallback: 'Remove')),
                           ),
                       ],
+                    ),
+                    const SizedBox(height: 16),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(t.get('profile_choose_avatar', fallback: 'Choose an avatar'), style: theme.textTheme.titleSmall),
+                    ),
+                    const SizedBox(height: 10),
+                    GridView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: 20,
+                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 5, crossAxisSpacing: 8, mainAxisSpacing: 8),
+                      itemBuilder: (context, index) => Semantics(
+                        button: true,
+                        label: '${t.get('profile_choose_avatar', fallback: 'Choose an avatar')} ${index + 1}',
+                        child: InkWell(
+                          customBorder: const CircleBorder(),
+                          onTap: _saving ? null : () => _chooseAvatar(index + 1),
+                          child: ClipOval(child: Image.asset('assets/images/avatars/${index + 1}.png', fit: BoxFit.cover)),
+                        ),
+                      ),
                     ),
                     const SizedBox(height: 18),
                     TextField(

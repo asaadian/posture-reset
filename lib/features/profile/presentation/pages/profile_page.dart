@@ -372,7 +372,7 @@ class _ProfileHeroCard extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Container(
-            padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 6),
+            padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(22),
@@ -957,17 +957,13 @@ class _ProfilePremiumActionTile extends StatelessWidget {
         onTap: data.onTap,
         borderRadius: BorderRadius.circular(24),
         child: Ink(
-          height: 88,
+          constraints: const BoxConstraints(minHeight: 88),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
-            borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(28),
-              topRight: Radius.circular(14),
-              bottomLeft: Radius.circular(14),
-              bottomRight: Radius.circular(28),
-            ),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: const Color(0xFF66DCC5).withValues(alpha: 0.45)),
             gradient: const LinearGradient(
-              colors: [Color(0xFF13243D), Color(0xFF166B69)],
+              colors: [Color(0xFF092C29), Color(0xFF12635B), Color(0xFF087F79)],
               begin: Alignment.centerLeft,
               end: Alignment.bottomRight,
             ),
@@ -981,18 +977,20 @@ class _ProfilePremiumActionTile extends StatelessWidget {
           ),
           child: Row(
             children: [
-              SizedBox(
-                  width: 62,
-                  height: 62,
+              Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(18)),
                   child: const Icon(
                   Icons.workspace_premium_rounded,
-                  size: 40,
-                  color: Color(0xFFFFD58A),
+                  size: 32,
+                  color: Color(0xFF9FF4DC),
                   ),
                 ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -1089,8 +1087,8 @@ class _HeroMetric extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      constraints: const BoxConstraints(minHeight: 84),
-      padding: const EdgeInsets.all(10),
+      constraints: const BoxConstraints(minHeight: 56),
+      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 6),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(22),
         color: Colors.white.withValues(alpha: 0.085),
@@ -1105,7 +1103,7 @@ class _HeroMetric extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w900, height: 1),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 3),
           Text(
             label,
             textAlign: TextAlign.center,
@@ -1177,7 +1175,7 @@ class _PremiumAvatar extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           child: hasAvatar
               ? Image.network(avatarUrl!, fit: BoxFit.cover, errorBuilder: (_, __, ___) => _AvatarInitials(initials: initials))
-              : _AvatarInitials(initials: initials),
+              : Image.asset('assets/images/avatars/1.png', fit: BoxFit.cover, errorBuilder: (_, __, ___) => _AvatarInitials(initials: initials)),
         ),
         if (onEdit != null)
           Positioned(
@@ -1352,8 +1350,8 @@ class _EditProfileSheetState extends ConsumerState<_EditProfileSheet> {
                     CircleAvatar(
                       radius: 44,
                       backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.12),
-                      backgroundImage: hasAvatar ? NetworkImage(_avatarUrl!) : null,
-                      child: hasAvatar ? null : Icon(Icons.person_rounded, size: 38, color: theme.colorScheme.primary),
+                      backgroundImage: const AssetImage('assets/images/avatars/1.png'),
+                      foregroundImage: hasAvatar ? NetworkImage(_avatarUrl!) : null,
                     ),
                     const SizedBox(height: 12),
                     Wrap(

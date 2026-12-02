@@ -3,13 +3,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/analytics/analytics_event.dart';
 import '../../../../core/analytics/analytics_providers.dart';
 import '../../../../core/localization/app_text.dart';
-import '../../../../shared/layout/responsive_page_scaffold.dart';
 import '../../../access/application/access_providers.dart';
 import '../../../access/domain/access_models.dart';
 import '../../../billing/application/billing_controller.dart';
@@ -103,12 +103,10 @@ class _PremiumPageState extends ConsumerState<PremiumPage> {
       }
     });
 
-    return ResponsivePageScaffold(
-      title: const Text('Premium'),
-      horizontalPadding: 0,
-      bodyTopPadding: 0,
-      bodyBottomPadding: 0,
-      bodyBuilder: (context, pageInfo) {
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
+      child: Scaffold(
+        body: Builder(builder: (context) {
         final accessSnapshot = accessAsync.maybeWhen(
           data: (value) => value,
           orElse: () => AccessSnapshot.guest,
@@ -173,7 +171,7 @@ class _PremiumPageState extends ConsumerState<PremiumPage> {
           },
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.only(bottom: 8),
+            padding: EdgeInsets.only(bottom: MediaQuery.viewPaddingOf(context).bottom + 8),
             children: [
               const _PaywallViewedTracker(),
               _PremiumHeroCard(
@@ -199,7 +197,8 @@ class _PremiumPageState extends ConsumerState<PremiumPage> {
             ],
           ),
         );
-      },
+      }),
+      ),
     );
   }
 }
@@ -269,7 +268,7 @@ class _PremiumHeroCard extends StatelessWidget {
         children: [
           Positioned.fill(
             child: Image.asset('assets/images/premium.png',
-              fit: BoxFit.cover, alignment: Alignment.centerRight,
+              fit: BoxFit.cover, alignment: Alignment.topCenter,
               errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF123D36))),
           ),
           Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
@@ -278,7 +277,7 @@ class _PremiumHeroCard extends StatelessWidget {
               stops: const [0.35, 1]),
           ))),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 94, 16, 12),
+            padding: EdgeInsets.fromLTRB(16, MediaQuery.viewPaddingOf(context).top + 115, 16, 14),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(hasCoreAccess
                 ? AppText.get(context, key: 'premium_is_active', fallback: 'Premium is active')
@@ -291,7 +290,8 @@ class _PremiumHeroCard extends StatelessWidget {
                 style: theme.textTheme.bodyMedium?.copyWith(color: const Color(0xFFE0F5EC))),
             ]),
           ),
-          if (isBusy) const Positioned(top: 14, right: 14, child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))),
+          Positioned(top: MediaQuery.viewPaddingOf(context).top + 6, left: 12, child: Material(color: const Color(0xB309302A), shape: const CircleBorder(), child: IconButton(tooltip: MaterialLocalizations.of(context).closeButtonTooltip, onPressed: () { if (context.canPop()) { context.pop(); } else { context.goNamed('dashboard'); } }, icon: const Icon(Icons.close_rounded, color: Colors.white)))),
+          if (isBusy) Positioned(top: MediaQuery.viewPaddingOf(context).top + 14, right: 14, child: const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))),
         ],
       ),
     );
@@ -329,7 +329,7 @@ class _MonthlyPreview extends StatelessWidget {
       clipper: const _PlanWaveClipper(),
       child: Container(
         color: const Color(0xFFBCEBCB),
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 25),
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 38),
         child: Row(children: [
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(AppText.get(context, key: 'premium_plan_monthly', fallback: 'Monthly'), style: const TextStyle(color: Color(0xFF103C31), fontSize: 17, fontWeight: FontWeight.w900)),
@@ -389,12 +389,12 @@ class _PremiumPurchaseCard extends StatelessWidget {
       children: [
         if (!hasCoreAccess) const _MonthlyPreview(),
         Transform.translate(
-          offset: Offset(0, hasCoreAccess ? 0 : -15),
+          offset: Offset(0, hasCoreAccess ? 0 : -34),
           child: ClipPath(
             clipper: const _PlanWaveClipper(),
             child: Container(
               padding: const EdgeInsets.fromLTRB(14, 26, 14, 12),
-              color: isDark ? const Color(0xFF102E2A) : const Color(0xFFE8F5EC),
+              color: isDark ? const Color(0xFF102E2A) : const Color(0xFFD4EDE1),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -417,7 +417,7 @@ class _PremiumPurchaseCard extends StatelessWidget {
                     Icon([Icons.play_circle_outline_rounded, Icons.calendar_month_rounded, Icons.bolt_rounded, Icons.insights_rounded][entry.key],
                       color: colors.primary, size: 17),
                     const SizedBox(width: 6),
-                    Expanded(child: Text(entry.value, style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600))),
+                    Expanded(child: Text(entry.value, style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600, color: colors.onSurface))),
                   ]),
                 ),
               )).toList(),
@@ -476,6 +476,7 @@ class _PurchaseHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final accent = theme.brightness == Brightness.dark ? const Color(0xFF9FE9CC) : const Color(0xFF075C49);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -505,15 +506,15 @@ class _PurchaseHeader extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(999),
-                color: colors.primary.withValues(alpha: 0.12),
+                color: accent.withValues(alpha: 0.12),
                 border: Border.all(
-                  color: colors.primary.withValues(alpha: 0.20),
+                  color: accent.withValues(alpha: 0.20),
                 ),
               ),
               child: Text(
                 AppText.get(context, key: 'premium_pay_once', fallback: 'Pay once'),
                 style: theme.textTheme.labelMedium?.copyWith(
-                  color: colors.primary,
+                  color: accent,
                   fontWeight: FontWeight.w900,
                 ),
               ),
@@ -529,13 +530,13 @@ class _PurchaseHeader extends StatelessWidget {
                       color: colors.onSurfaceVariant, decoration: TextDecoration.lineThrough)),
                   Text(AppText.get(context, key: 'premium_discount_17', fallback: '17% off'),
                     style: theme.textTheme.titleMedium?.copyWith(
-                      color: colors.primary, fontWeight: FontWeight.w800)),
+                      color: accent, fontWeight: FontWeight.w800)),
                 ],
               ),
             Text(
               price,
               style: theme.textTheme.displayMedium?.copyWith(
-                color: colors.primary,
+                color: accent,
                 fontWeight: FontWeight.w900,
                 letterSpacing: -0.4,
               ),

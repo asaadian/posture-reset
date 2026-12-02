@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:in_app_review/in_app_review.dart';
 
 import '../../../../core/analytics/analytics_consent.dart';
 import '../../../../core/localization/app_locale_controller.dart';
@@ -530,13 +530,15 @@ class _SupportLegalSection extends ConsumerWidget {
           title: t.get('settings_rate_app', fallback: 'Rate the app'),
           subtitle: 'Google Play',
           onTap: () async {
-            final opened = await launchUrl(
-              Uri.parse('https://play.google.com/store/apps/details?id=com.weglabs.posturereset'),
-              mode: LaunchMode.externalApplication,
-            );
-            if (opened) {
-              final prefs = await SharedPreferences.getInstance();
-              await prefs.setBool('play_store_rating_opened_v1', true);
+            try {
+              final review = InAppReview.instance;
+              final available = await review.isAvailable();
+              debugPrint('[DeskReview] Settings native review available: $available');
+              if (!available) return;
+              await review.requestReview();
+              debugPrint('[DeskReview] Settings request returned; display/submission unknown.');
+            } catch (error) {
+              debugPrint('[DeskReview] Settings request failed: $error');
             }
           },
         ),

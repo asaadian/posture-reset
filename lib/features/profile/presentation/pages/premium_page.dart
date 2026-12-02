@@ -251,77 +251,89 @@ class _PaywallViewedTrackerState extends ConsumerState<_PaywallViewedTracker> {
 
 class _PremiumHeroCard extends StatelessWidget {
   const _PremiumHeroCard({required this.hasCoreAccess, required this.isBusy});
-
   final bool hasCoreAccess;
   final bool isBusy;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(22, 24, 22, 24),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: const Color(0xFF66DCC5).withValues(alpha: 0.45)),
-        gradient: const LinearGradient(
-          colors: [Color(0xFF092C29), Color(0xFF12635B), Color(0xFF087F79)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
+    final theme = Theme.of(context);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(30),
+      child: Stack(
         children: [
-          Stack(
-            alignment: Alignment.topRight,
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 32),
-                child: Container(
-                  width: 72,
-                  height: 72,
-                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(24)),
-                  child: const Icon(
-                    Icons.workspace_premium_rounded,
-                    color: Color(0xFF9FF4DC),
-                    size: 42,
-                  ),
-                ),
-              ),
-              if (isBusy)
-                const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: Colors.white,
-                  ),
-                ),
-            ],
+          Positioned.fill(
+            child: Image.asset('assets/images/premium.png',
+              fit: BoxFit.cover, alignment: Alignment.centerRight,
+              errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF123D36))),
           ),
-          const SizedBox(height: 9),
-          Text(
-            hasCoreAccess ? AppText.get(context, key: 'premium_is_active', fallback: 'Premium is active') : 'Desk Workout Premium',
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.w900,
-              height: 1.1,
-            ),
-          ),
-          const SizedBox(height: 7),
-          Text(
-            hasCoreAccess
+          Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
+            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
+              colors: [Colors.transparent, const Color(0xFF082D29).withValues(alpha: 0.96)],
+              stops: const [0.35, 1]),
+          ))),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 150, 20, 22),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Icon(Icons.workspace_premium_rounded, color: Color(0xFFB5F5D7), size: 28),
+              const SizedBox(height: 8),
+              Text(hasCoreAccess
+                ? AppText.get(context, key: 'premium_is_active', fallback: 'Premium is active')
+                : 'Desk Workout Premium',
+                style: theme.textTheme.headlineMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w900)),
+              const SizedBox(height: 6),
+              Text(hasCoreAccess
                 ? AppText.get(context, key: 'premium_toolkit_ready', fallback: 'Your complete recovery toolkit is ready.')
                 : AppText.get(context, key: 'premium_hero_subtitle', fallback: 'One payment. More ways to feel better at your desk.'),
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Color(0xFFD2E6E7),
-              fontSize: 12.5,
-              height: 1.4,
-            ),
+                style: theme.textTheme.bodyMedium?.copyWith(color: const Color(0xFFE0F5EC))),
+            ]),
           ),
-
+          if (isBusy) const Positioned(top: 14, right: 14, child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))),
         ],
+      ),
+    );
+  }
+}
+
+class _PlanWaveClipper extends CustomClipper<Path> {
+  const _PlanWaveClipper();
+  @override
+  Path getClip(Size size) {
+    final w = size.width;
+    final h = size.height;
+    return Path()
+      ..moveTo(0, 27)
+      ..quadraticBezierTo(0, 0, 27, 0)
+      ..lineTo(w * .43, 0)
+      ..cubicTo(w * .57, 0, w * .55, 22, w * .70, 22)
+      ..lineTo(w - 26, 22)
+      ..quadraticBezierTo(w, 22, w, 48)
+      ..lineTo(w, h - 26)
+      ..quadraticBezierTo(w, h, w - 26, h)
+      ..lineTo(26, h)
+      ..quadraticBezierTo(0, h, 0, h - 26)
+      ..close();
+  }
+  @override
+  bool shouldReclip(covariant _PlanWaveClipper oldClipper) => false;
+}
+
+class _MonthlyPreview extends StatelessWidget {
+  const _MonthlyPreview();
+  @override
+  Widget build(BuildContext context) {
+    return ClipPath(
+      clipper: const _PlanWaveClipper(),
+      child: Container(
+        color: const Color(0xFFBCEBCB),
+        padding: const EdgeInsets.fromLTRB(18, 30, 18, 42),
+        child: Row(children: [
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(AppText.get(context, key: 'premium_plan_monthly', fallback: 'Monthly'), style: const TextStyle(color: Color(0xFF103C31), fontSize: 20, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 4),
+            Text(AppText.get(context, key: 'premium_plan_coming_soon', fallback: 'Coming soon'), style: const TextStyle(color: Color(0xFF245E48), fontWeight: FontWeight.w700)),
+          ])),
+          const Icon(Icons.lock_clock_outlined, color: Color(0xFF245E48), size: 26),
+        ]),
       ),
     );
   }
@@ -368,36 +380,17 @@ class _PremiumPurchaseCard extends StatelessWidget {
           fallback: 'Checking Google Play price...',
         );
 
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(28),
-        gradient: LinearGradient(
-          colors: isDark
-              ? [
-                  colors.primary.withValues(alpha: 0.18),
-                  colors.tertiary.withValues(alpha: 0.08),
-                  colors.surfaceContainerHigh.withValues(alpha: 0.92),
-                ]
-              : [
-                  colors.primary.withValues(alpha: 0.09),
-                  colors.tertiary.withValues(alpha: 0.055),
-                  colors.surfaceContainerLowest.withValues(alpha: 0.98),
-                ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        border: Border.all(
-          color: colors.primary.withValues(alpha: isDark ? 0.28 : 0.20),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: colors.primary.withValues(alpha: isDark ? 0.18 : 0.10),
-            blurRadius: 28,
-            offset: const Offset(0, 14),
-          ),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (!hasCoreAccess) const _MonthlyPreview(),
+        Transform.translate(
+          offset: Offset(0, hasCoreAccess ? 0 : -22),
+          child: ClipPath(
+            clipper: const _PlanWaveClipper(),
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(18, 34, 18, 22),
+              color: isDark ? const Color(0xFF102E2A) : const Color(0xFFE8F5EC),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -478,6 +471,10 @@ class _PremiumPurchaseCard extends StatelessWidget {
           ],
         ],
       ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

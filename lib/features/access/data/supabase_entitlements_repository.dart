@@ -16,13 +16,18 @@ class SupabaseEntitlementsRepository implements EntitlementsRepository {
     try {
       final rows = await _client
           .from('user_entitlements')
-          .select('entitlement_key,status')
+          .select('entitlement_key,status,expires_at')
           .eq('user_id', userId)
           .inFilter('status', const ['active', 'granted']);
 
       final entitlements = <Entitlement>{};
 
       for (final row in rows) {
+        final expiry = row['expires_at'];
+        if (expiry != null) {
+          final expiresAt = DateTime.tryParse(expiry.toString());
+          if (expiresAt == null || !expiresAt.isAfter(DateTime.now().toUtc())) continue;
+        }
         final entitlement = Entitlement.fromKey(
           row['entitlement_key'] as String?,
         );

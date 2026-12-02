@@ -258,16 +258,12 @@ class _PremiumHeroCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+      padding: const EdgeInsets.fromLTRB(22, 24, 22, 24),
       decoration: BoxDecoration(
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(36),
-          topRight: Radius.circular(18),
-          bottomLeft: Radius.circular(18),
-          bottomRight: Radius.circular(36),
-        ),
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: const Color(0xFF66DCC5).withValues(alpha: 0.45)),
         gradient: const LinearGradient(
-          colors: [Color(0xFF13263D), Color(0xFF176C69)],
+          colors: [Color(0xFF092C29), Color(0xFF12635B), Color(0xFF087F79)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -280,13 +276,14 @@ class _PremiumHeroCard extends StatelessWidget {
             children: [
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 32),
-                child: SizedBox(
-                  width: 54,
-                  height: 54,
+                child: Container(
+                  width: 72,
+                  height: 72,
+                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(24)),
                   child: const Icon(
                     Icons.workspace_premium_rounded,
-                    color: Color(0xFFFFD58A),
-                    size: 48,
+                    color: Color(0xFF9FF4DC),
+                    size: 42,
                   ),
                 ),
               ),
@@ -372,9 +369,9 @@ class _PremiumPurchaseCard extends StatelessWidget {
         );
 
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(30),
+        borderRadius: BorderRadius.circular(28),
         gradient: LinearGradient(
           colors: isDark
               ? [
@@ -425,19 +422,21 @@ class _PremiumPurchaseCard extends StatelessWidget {
           const SizedBox(height: 8),
           const _PlanSignalLine(),
           const SizedBox(height: 10),
-          ...benefits.map((benefit) => Padding(
-            padding: const EdgeInsets.symmetric(vertical: 5),
+          ...benefits.asMap().entries.map((entry) => Container(
+            margin: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(color: colors.surface.withValues(alpha: 0.65), borderRadius: BorderRadius.circular(16), border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.45))),
             child: Row(
               children: [
                 Icon(
-                  Icons.check_circle_rounded,
+                  [Icons.play_circle_outline_rounded, Icons.calendar_month_rounded, Icons.bolt_rounded, Icons.insights_rounded][entry.key],
                   color: colors.primary,
-                  size: 19,
+                  size: 23,
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    benefit,
+                    entry.value,
                     style: TextStyle(
                       color: colors.onSurface,
                       fontWeight: FontWeight.w700,
@@ -655,8 +654,9 @@ class _PrimaryPurchaseButton extends StatelessWidget {
 
     return SizedBox(
       width: double.infinity,
-      height: 50,
+      height: 56,
       child: FilledButton.icon(
+        style: FilledButton.styleFrom(backgroundColor: const Color(0xFF08766B), foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18))),
         onPressed: hasCoreAccess || isBusy ? null : onPressed,
         icon: isBusy
             ? const SizedBox(

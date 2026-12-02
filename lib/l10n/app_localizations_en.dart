@@ -1557,6 +1557,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Profile could not be updated. Please try again.';
 
   @override
+  String get premium_plan_monthly => 'Monthly';
+
+  @override
+  String get premium_plan_coming_soon => 'Coming soon';
+
+  @override
   String get profile_choose_avatar => 'Choose an avatar';
 
   @override

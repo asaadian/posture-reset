@@ -1572,6 +1572,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Das Profil konnte nicht aktualisiert werden. Bitte versuche es erneut.';
 
   @override
+  String get profile_choose_avatar => 'Avatar auswählen';
+
+  @override
   String get profile_change_photo_cta => 'Foto ändern';
 
   @override

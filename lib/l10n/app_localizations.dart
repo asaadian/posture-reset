@@ -3020,20 +3020,29 @@ abstract class AppLocalizations {
   /// **'Profile could not be updated. Please try again.'**
   String get profile_edit_error;
 
+  /// No description provided for @premium_plan_monthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get premium_plan_monthly;
+
+  /// No description provided for @premium_plan_coming_soon.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get premium_plan_coming_soon;
+
+  /// No description provided for @profile_choose_avatar.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an avatar'**
+  String get profile_choose_avatar;
+
   /// No description provided for @profile_change_photo_cta.
   ///
   /// In en, this message translates to:
   /// **'Change photo'**
   String get profile_change_photo_cta;
-
-  /// Choose a built-in profile avatar.
-  String get profile_choose_avatar;
-
-  /// Premium plan label.
-  String get premium_plan_coming_soon;
-
-  /// Premium plan label.
-  String get premium_plan_monthly;
 
   /// No description provided for @profile_remove_photo_cta.
   ///

@@ -492,6 +492,7 @@
   "profile_edit_saved": "Profil aktualisiert.",
   "profile_avatar_updated": "Profilfoto aktualisiert.",
   "profile_edit_error": "Das Profil konnte nicht aktualisiert werden. Bitte versuche es erneut.",
+  "profile_choose_avatar": "Avatar auswählen",
   "profile_change_photo_cta": "Foto ändern",
   "profile_remove_photo_cta": "Entfernen",
   "profile_display_name_label": "Anzeigename",

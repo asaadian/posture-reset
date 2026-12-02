@@ -1572,6 +1572,12 @@ class AppLocalizationsDe extends AppLocalizations {
       'Das Profil konnte nicht aktualisiert werden. Bitte versuche es erneut.';
 
   @override
+  String get premium_plan_monthly => 'Monatlich';
+
+  @override
+  String get premium_plan_coming_soon => 'Demnächst verfügbar';
+
+  @override
   String get profile_choose_avatar => 'Avatar auswählen';
 
   @override

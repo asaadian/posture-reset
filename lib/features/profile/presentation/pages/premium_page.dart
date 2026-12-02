@@ -277,7 +277,7 @@ class _PremiumHeroCard extends StatelessWidget {
               stops: const [0.35, 1]),
           ))),
           Padding(
-            padding: EdgeInsets.fromLTRB(16, MediaQuery.viewPaddingOf(context).top + 115, 16, 14),
+            padding: EdgeInsets.fromLTRB(16, MediaQuery.viewPaddingOf(context).top + 155, 16, 14),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(hasCoreAccess
                 ? AppText.get(context, key: 'premium_is_active', fallback: 'Premium is active')
@@ -328,7 +328,7 @@ class _MonthlyPreview extends StatelessWidget {
     return ClipPath(
       clipper: const _PlanWaveClipper(),
       child: Container(
-        color: const Color(0xFFBCEBCB),
+        color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFFBCEBCB) : const Color(0xFFD8E1ED),
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 38),
         child: Row(children: [
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -392,9 +392,11 @@ class _PremiumPurchaseCard extends StatelessWidget {
           offset: Offset(0, hasCoreAccess ? 0 : -34),
           child: ClipPath(
             clipper: const _PlanWaveClipper(),
-            child: Container(
+            child: Theme(
+              data: isDark ? theme : ThemeData.dark().copyWith(colorScheme: const ColorScheme.dark(primary: Color(0xFFA8DFCF), onSurface: Color(0xFFF5FAFC), onSurfaceVariant: Color(0xFFCADCE5), outline: Color(0xFF7892A2))),
+              child: Container(
               padding: const EdgeInsets.fromLTRB(14, 26, 14, 12),
-              color: isDark ? const Color(0xFF102E2A) : const Color(0xFFD4EDE1),
+              color: isDark ? const Color(0xFF102E2A) : const Color(0xFF223B50),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -415,9 +417,9 @@ class _PremiumPurchaseCard extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Row(children: [
                     Icon([Icons.play_circle_outline_rounded, Icons.calendar_month_rounded, Icons.bolt_rounded, Icons.insights_rounded][entry.key],
-                      color: colors.primary, size: 17),
+                      color: const Color(0xFFA8DFCF), size: 17),
                     const SizedBox(width: 6),
-                    Expanded(child: Text(entry.value, style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600, color: colors.onSurface))),
+                    Expanded(child: Text(entry.value, style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600, color: const Color(0xFFF5FAFC)))),
                   ]),
                 ),
               )).toList(),
@@ -445,7 +447,7 @@ class _PremiumPurchaseCard extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.bodySmall?.copyWith(
-                color: colors.onSurfaceVariant,
+                color: const Color(0xFFCADCE5),
                 height: 1.25,
                 fontWeight: FontWeight.w600,
               ),
@@ -453,6 +455,7 @@ class _PremiumPurchaseCard extends StatelessWidget {
           ],
         ],
       ),
+            ),
             ),
           ),
         ),

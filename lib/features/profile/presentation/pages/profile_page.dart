@@ -958,7 +958,7 @@ class _ProfilePremiumActionTile extends StatelessWidget {
         onTap: data.onTap,
         borderRadius: BorderRadius.circular(24),
         child: Ink(
-          constraints: const BoxConstraints(minHeight: 88),
+          height: 88,
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(24),

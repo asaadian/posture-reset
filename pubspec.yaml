@@ -22,6 +22,7 @@ dependencies:
   posthog_flutter: 5.24.0
   intl: ^0.20.2
   in_app_purchase: 3.3.0
+  in_app_review: ^2.0.11
   url_launcher: ^6.3.1
   video_player: ^2.9.5
   package_info_plus: ^8.3.0
@@ -54,3 +55,4 @@ flutter:
     - assets/images/body_map/front.png
     - assets/images/body_map/back.png
     - assets/images/filters/
+    - assets/images/premium.png

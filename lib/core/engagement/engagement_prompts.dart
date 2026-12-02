@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:url_launcher/url_launcher.dart';
-
-import '../localization/app_text.dart';
+import 'package:in_app_review/in_app_review.dart';
 
 /// Local, per-account prompt cadence. Opening Play is not proof of a review.
 class EngagementPrompts {
@@ -16,7 +14,7 @@ class EngagementPrompts {
   static bool _ratingShowing = false;
 
   static String offerKey(String userId) => 'launch_offer_v2_$userId';
-  static String ratingKey(String userId) => 'rate_prompt_v2_$userId';
+  static String ratingKey(String userId) => 'rate_native_v3_$userId';
   static String pendingKey(String userId) => 'rate_pending_v2_$userId';
 
   static bool isDue(int now, int? previous, Duration interval) =>
@@ -37,42 +35,17 @@ class EngagementPrompts {
     try {
       final prefs = await SharedPreferences.getInstance();
       if (!context.mounted || ModalRoute.of(context)?.isCurrent != true) return false;
-      if (prefs.getBool('play_store_rating_opened_v1') == true) return false;
       if (!hasCompletedSession && prefs.getBool(pendingKey(userId)) != true) return false;
       final now = DateTime.now().millisecondsSinceEpoch;
       if (!isDue(now, prefs.getInt(ratingKey(userId)), ratingInterval)) return false;
 
-      final t = AppText.of(context);
-      // Start the route before recording the impression. A skipped eligibility
-      // check or a disposed page must not consume the cooldown.
-      final dialog = showDialog<bool>(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-          icon: const Icon(Icons.star_outline_rounded),
-          title: Text(t.get('engagement_rate_title', fallback: 'Rate Desk Workout')),
-          content: Text(t.get('engagement_rate_body', fallback: 'Share your experience on Google Play.')),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false),
-              child: Text(t.get('engagement_later', fallback: 'Not now')),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(dialogContext, true),
-              child: Text(t.get('engagement_rate_action', fallback: 'Rate app')),
-            ),
-          ],
-        ),
-      );
+      final review = InAppReview.instance;
+      if (!await review.isAvailable()) return false;
+      if (!context.mounted || ModalRoute.of(context)?.isCurrent != true) return false;
+      // Record an attempt, not a displayed dialog or a submitted review.
       await prefs.setInt(ratingKey(userId), now);
       await prefs.setBool(pendingKey(userId), false);
-      final open = await dialog;
-      if (open == true) {
-        final opened = await launchUrl(
-          Uri.parse('https://play.google.com/store/apps/details?id=com.weglabs.posturereset'),
-          mode: LaunchMode.externalApplication,
-        );
-        if (opened) await prefs.setBool('play_store_rating_opened_v1', true);
-      }
+      await review.requestReview();
       return true;
     } catch (error) {
       debugPrint('Rating prompt failed: $error');

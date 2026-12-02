@@ -741,8 +741,11 @@ class _BodyFocusNavigation extends StatelessWidget {
       children: [
         Text(AppText.get(context, key: 'explore_body_focus_heading', fallback: 'Focus on an area'), style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 12),
-        SizedBox(
-          height: 102,
+        LayoutBuilder(builder: (context, constraints) {
+          final itemWidth = ((constraints.maxWidth - 8) / 5).clamp(56.0, 90.0).toDouble();
+          final diameter = (itemWidth - 4).clamp(52.0, 80.0).toDouble();
+          return SizedBox(
+          height: diameter + 48,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: options.length,
@@ -754,11 +757,11 @@ class _BodyFocusNavigation extends StatelessWidget {
                   pathParameters: {'category': option.id}),
                 borderRadius: BorderRadius.circular(18),
                 child: SizedBox(
-                  width: 75,
+                  width: itemWidth,
                   child: Column(
                     children: [
                       Container(
-                        height: 56, width: 56,
+                        height: diameter, width: diameter,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: colors.primaryContainer,
@@ -768,8 +771,8 @@ class _BodyFocusNavigation extends StatelessWidget {
                           child: Image.asset(
                             option.image,
                             fit: BoxFit.cover,
-                            width: 50,
-                            height: 50,
+                            width: diameter - 6,
+                            height: diameter - 6,
                             errorBuilder: (_, __, ___) => Icon(
                               option.icon,
                               color: colors.onPrimaryContainer,
@@ -787,7 +790,8 @@ class _BodyFocusNavigation extends StatelessWidget {
               );
             },
           ),
-        ),
+        );
+        }),
       ],
     );
   }

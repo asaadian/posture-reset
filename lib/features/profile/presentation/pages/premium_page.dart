@@ -105,6 +105,9 @@ class _PremiumPageState extends ConsumerState<PremiumPage> {
 
     return ResponsivePageScaffold(
       title: const Text('Premium'),
+      horizontalPadding: 0,
+      bodyTopPadding: 0,
+      bodyBottomPadding: 0,
       bodyBuilder: (context, pageInfo) {
         final accessSnapshot = accessAsync.maybeWhen(
           data: (value) => value,
@@ -170,7 +173,7 @@ class _PremiumPageState extends ConsumerState<PremiumPage> {
           },
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.only(bottom: pageInfo.isCompact ? 118 : 42),
+            padding: const EdgeInsets.only(bottom: 8),
             children: [
               const _PaywallViewedTracker(),
               _PremiumHeroCard(
@@ -178,13 +181,16 @@ class _PremiumPageState extends ConsumerState<PremiumPage> {
                 isBusy: isBusy,
               ),
               const SizedBox(height: 8),
-              _PremiumPurchaseCard(
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: _PremiumPurchaseCard(
                 hasCoreAccess: hasCoreAccess,
                 isSignedIn: isSignedIn,
                 isBusy: isBusy,
                 billingState: billingState,
                 onUnlockPressed: handleUnlock,
                 onRestorePressed: handleRestore,
+                ),
               ),
               if (billingState.failure != null) ...[
                 const SizedBox(height: 8),
@@ -258,7 +264,7 @@ class _PremiumHeroCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return ClipRRect(
-      borderRadius: BorderRadius.circular(30),
+      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
       child: Stack(
         children: [
           Positioned.fill(
@@ -272,14 +278,12 @@ class _PremiumHeroCard extends StatelessWidget {
               stops: const [0.35, 1]),
           ))),
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 150, 20, 22),
+            padding: const EdgeInsets.fromLTRB(16, 94, 16, 12),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Icon(Icons.workspace_premium_rounded, color: Color(0xFFB5F5D7), size: 28),
-              const SizedBox(height: 8),
               Text(hasCoreAccess
                 ? AppText.get(context, key: 'premium_is_active', fallback: 'Premium is active')
                 : 'Desk Workout Premium',
-                style: theme.textTheme.headlineMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w900)),
+                style: theme.textTheme.headlineSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w900)),
               const SizedBox(height: 6),
               Text(hasCoreAccess
                 ? AppText.get(context, key: 'premium_toolkit_ready', fallback: 'Your complete recovery toolkit is ready.')
@@ -325,14 +329,14 @@ class _MonthlyPreview extends StatelessWidget {
       clipper: const _PlanWaveClipper(),
       child: Container(
         color: const Color(0xFFBCEBCB),
-        padding: const EdgeInsets.fromLTRB(18, 30, 18, 42),
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 25),
         child: Row(children: [
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(AppText.get(context, key: 'premium_plan_monthly', fallback: 'Monthly'), style: const TextStyle(color: Color(0xFF103C31), fontSize: 20, fontWeight: FontWeight.w900)),
+            Text(AppText.get(context, key: 'premium_plan_monthly', fallback: 'Monthly'), style: const TextStyle(color: Color(0xFF103C31), fontSize: 17, fontWeight: FontWeight.w900)),
             const SizedBox(height: 4),
             Text(AppText.get(context, key: 'premium_plan_coming_soon', fallback: 'Coming soon'), style: const TextStyle(color: Color(0xFF245E48), fontWeight: FontWeight.w700)),
           ])),
-          const Icon(Icons.lock_clock_outlined, color: Color(0xFF245E48), size: 26),
+          const Icon(Icons.lock_clock_outlined, color: Color(0xFF245E48), size: 22),
         ]),
       ),
     );
@@ -385,11 +389,11 @@ class _PremiumPurchaseCard extends StatelessWidget {
       children: [
         if (!hasCoreAccess) const _MonthlyPreview(),
         Transform.translate(
-          offset: Offset(0, hasCoreAccess ? 0 : -22),
+          offset: Offset(0, hasCoreAccess ? 0 : -15),
           child: ClipPath(
             clipper: const _PlanWaveClipper(),
             child: Container(
-              padding: const EdgeInsets.fromLTRB(18, 34, 18, 22),
+              padding: const EdgeInsets.fromLTRB(14, 26, 14, 12),
               color: isDark ? const Color(0xFF102E2A) : const Color(0xFFE8F5EC),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -399,48 +403,26 @@ class _PremiumPurchaseCard extends StatelessWidget {
             price: price,
             showDiscount: showDiscount,
           ),
-          const SizedBox(height: 10),
-          Text(
-            hasCoreAccess
-                ? AppText.get(context, key: 'premium_access_ready', fallback: 'Your Premium access is ready.')
-                : AppText.get(context, key: 'premium_no_subscription', fallback: 'Pay once. Keep access. No subscription.'),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: colors.onSurfaceVariant,
-              height: 1.3,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
           const SizedBox(height: 8),
-          const _PlanSignalLine(),
-          const SizedBox(height: 10),
-          ...benefits.asMap().entries.map((entry) => Container(
-            margin: const EdgeInsets.only(bottom: 8),
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: colors.surface.withValues(alpha: 0.65), borderRadius: BorderRadius.circular(16), border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.45))),
-            child: Row(
-              children: [
-                Icon(
-                  [Icons.play_circle_outline_rounded, Icons.calendar_month_rounded, Icons.bolt_rounded, Icons.insights_rounded][entry.key],
-                  color: colors.primary,
-                  size: 23,
+          LayoutBuilder(builder: (context, constraints) {
+            final tileWidth = (constraints.maxWidth - 8) / 2;
+            return Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: benefits.asMap().entries.map((entry) => SizedBox(
+                width: tileWidth,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Row(children: [
+                    Icon([Icons.play_circle_outline_rounded, Icons.calendar_month_rounded, Icons.bolt_rounded, Icons.insights_rounded][entry.key],
+                      color: colors.primary, size: 17),
+                    const SizedBox(width: 6),
+                    Expanded(child: Text(entry.value, style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600))),
+                  ]),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    entry.value,
-                    style: TextStyle(
-                      color: colors.onSurface,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 13,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          )),
-
+              )).toList(),
+            );
+          }),
           const SizedBox(height: 10),
           _PrimaryPurchaseButton(
             hasCoreAccess: hasCoreAccess,
@@ -565,49 +547,6 @@ class _PurchaseHeader extends StatelessWidget {
   }
 }
 
-class _PlanSignalLine extends StatelessWidget {
-  const _PlanSignalLine();
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppText.of(context);
-
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        _SignalPill(
-          icon: Icons.all_inclusive_rounded,
-          label: t.get(
-            'premium_signal_lifetime',
-            fallback: 'Lifetime',
-          ),
-        ),
-        _SignalPill(
-          icon: Icons.restore_rounded,
-          label: t.get(
-            'premium_signal_restore',
-            fallback: 'Restore supported',
-          ),
-        ),
-        _SignalPill(
-          icon: Icons.block_rounded,
-          label: t.get(
-            'premium_signal_no_subscription',
-            fallback: 'No subscription',
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-
-
-
-
-
-
 String _purchaseButtonLabel(BuildContext context, BillingState state) {
   final t = AppText.of(context);
   if (state.status == BillingPurchaseStatus.loadingProducts) {
@@ -651,7 +590,7 @@ class _PrimaryPurchaseButton extends StatelessWidget {
 
     return SizedBox(
       width: double.infinity,
-      height: 56,
+      height: 48,
       child: FilledButton.icon(
         style: FilledButton.styleFrom(backgroundColor: const Color(0xFF08766B), foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18))),
         onPressed: hasCoreAccess || isBusy ? null : onPressed,
@@ -696,7 +635,7 @@ class _RestoreButton extends StatelessWidget {
 
     return SizedBox(
       width: double.infinity,
-      height: 48,
+      height: 42,
       child: OutlinedButton.icon(
         onPressed: isBusy ? null : onPressed,
         icon: const Icon(Icons.restore_rounded),
@@ -748,53 +687,6 @@ class _BillingFailureBanner extends StatelessWidget {
                 height: 1.3,
                 fontWeight: FontWeight.w600,
               ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SignalPill extends StatelessWidget {
-  const _SignalPill({
-    required this.icon,
-    required this.label,
-  });
-
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
-
-    final foreground = colors.primary;
-
-    return Container(
-      height: 34,
-      padding: const EdgeInsets.symmetric(horizontal: 10),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(999),
-        color: isDark
-            ? colors.surfaceContainerHighest.withValues(alpha: 0.42)
-            : colors.surface.withValues(alpha: 0.72),
-        border: Border.all(
-          color: colors.outlineVariant.withValues(alpha: isDark ? 0.68 : 0.52),
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 15, color: foreground),
-          const SizedBox(width: 6),
-          Text(
-            label,
-            style: theme.textTheme.labelMedium?.copyWith(
-              color: colors.onSurface,
-              fontWeight: FontWeight.w900,
             ),
           ),
         ],

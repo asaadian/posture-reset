@@ -23,6 +23,7 @@ class EngagementPrompts {
   static Future<void> markCompleted(String userId) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(pendingKey(userId), true);
+    if (testMode) debugPrint('[DeskReview] Session completed; review pending.');
   }
 
   static Future<bool> maybeRate(
@@ -30,22 +31,38 @@ class EngagementPrompts {
     required String userId,
     required bool hasCompletedSession,
   }) async {
-    if (_ratingShowing) return false;
+    if (_ratingShowing) {
+      if (testMode) debugPrint('[DeskReview] Request already in progress.');
+      return false;
+    }
     _ratingShowing = true;
     try {
       final prefs = await SharedPreferences.getInstance();
-      if (!context.mounted || ModalRoute.of(context)?.isCurrent != true) return false;
+      if (!context.mounted || ModalRoute.of(context)?.isCurrent != true) {
+        if (testMode) debugPrint('[DeskReview] Route not ready; keeping pending request.');
+        return false;
+      }
       if (!hasCompletedSession && prefs.getBool(pendingKey(userId)) != true) return false;
       final now = DateTime.now().millisecondsSinceEpoch;
-      if (!isDue(now, prefs.getInt(ratingKey(userId)), ratingInterval)) return false;
+      if (!isDue(now, prefs.getInt(ratingKey(userId)), ratingInterval)) {
+        if (testMode) debugPrint('[DeskReview] Local cooldown active.');
+        return false;
+      }
 
       final review = InAppReview.instance;
-      if (!await review.isAvailable()) return false;
-      if (!context.mounted || ModalRoute.of(context)?.isCurrent != true) return false;
+      final available = await review.isAvailable();
+      if (testMode) debugPrint('[DeskReview] Native review available: $available');
+      if (!available) return false;
+      if (!context.mounted || ModalRoute.of(context)?.isCurrent != true) {
+        if (testMode) debugPrint('[DeskReview] Route not ready; keeping pending request.');
+        return false;
+      }
       // Record an attempt, not a displayed dialog or a submitted review.
       await prefs.setInt(ratingKey(userId), now);
       await prefs.setBool(pendingKey(userId), false);
+      if (testMode) debugPrint('[DeskReview] Calling requestReview().');
       await review.requestReview();
+      if (testMode) debugPrint('[DeskReview] Native request returned; display/submission unknown.');
       return true;
     } catch (error) {
       debugPrint('Rating prompt failed: $error');

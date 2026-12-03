@@ -12,6 +12,7 @@ import 'billing_controller.dart';
 final billingProductIdsProvider = Provider<Set<String>>((ref) {
   return {
     AppEnv.coreAccessProductId,
+    if (const bool.fromEnvironment('DESK_MONTHLY_ENABLED')) 'core_access_monthly',
   };
 });
 

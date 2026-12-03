@@ -18,7 +18,6 @@ class AppEnv {
     defaultValue: 'com.weglabs.posturereset',
   );
 
-
   /// OAuth 2.0 Web client ID from Google Cloud.
   /// Required by native Google Sign-In so Google can issue an ID token
   /// whose audience is accepted by Supabase Auth.
@@ -32,9 +31,14 @@ class AppEnv {
     defaultValue: 'core_access_lifetime',
   );
 
+  static const monthlyAccessProductId = 'core_access_monthly';
+  static const monthlyAccessEnabled = bool.fromEnvironment(
+    'DESK_MONTHLY_ENABLED',
+    defaultValue: true,
+  );
+
   static bool get hasSupabaseConfig {
-    return supabaseUrl.trim().isNotEmpty &&
-        supabaseAnonKey.trim().isNotEmpty;
+    return supabaseUrl.trim().isNotEmpty && supabaseAnonKey.trim().isNotEmpty;
   }
 
   static bool get hasBillingConfig {

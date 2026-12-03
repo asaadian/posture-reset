@@ -3004,7 +3004,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get premium_hero_subtitle =>
-      'One payment. More ways to feel better at your desk.';
+      'Unlock every session and guided program.';
+
+  @override
+  String get premium_per_month => '/ month';
+
+  @override
+  String get premium_monthly_renewal =>
+      'Renews monthly. Cancel anytime in Google Play.';
+
+  @override
+  String get premium_subscribe => 'Subscribe';
+
+  @override
+  String get premium_manage_subscription => 'Manage subscription';
+
+  @override
+  String get premium_manage_unavailable =>
+      'Open Google Play to manage your subscription.';
 
   @override
   String get premium_active_label => 'Premium active';

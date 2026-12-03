@@ -12,7 +12,7 @@ import 'billing_controller.dart';
 final billingProductIdsProvider = Provider<Set<String>>((ref) {
   return {
     AppEnv.coreAccessProductId,
-    if (const bool.fromEnvironment('DESK_MONTHLY_ENABLED')) 'core_access_monthly',
+    if (AppEnv.monthlyAccessEnabled) AppEnv.monthlyAccessProductId,
   };
 });
 
@@ -22,16 +22,18 @@ final billingRepositoryProvider = Provider<BillingRepository>((ref) {
 
 final purchaseVerificationRepositoryProvider =
     Provider<PurchaseVerificationRepository>((ref) {
-  final client = ref.watch(supabaseClientProvider);
-  return SupabasePurchaseVerificationRepository(client);
-});
+      final client = ref.watch(supabaseClientProvider);
+      return SupabasePurchaseVerificationRepository(client);
+    });
 
 final billingControllerProvider =
     ChangeNotifierProvider.autoDispose<BillingController>((ref) {
-  return BillingController(
-    ref: ref,
-    productIds: ref.watch(billingProductIdsProvider),
-    billingRepository: ref.watch(billingRepositoryProvider),
-    verificationRepository: ref.watch(purchaseVerificationRepositoryProvider),
-  );
-});
+      return BillingController(
+        ref: ref,
+        productIds: ref.watch(billingProductIdsProvider),
+        billingRepository: ref.watch(billingRepositoryProvider),
+        verificationRepository: ref.watch(
+          purchaseVerificationRepositoryProvider,
+        ),
+      );
+    });

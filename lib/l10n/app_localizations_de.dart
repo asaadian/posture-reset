@@ -3045,7 +3045,24 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get premium_hero_subtitle =>
-      'Einmal zahlen und langfristig mehr für dein Wohlbefinden tun.';
+      'Schalte alle Einheiten und geführten Programme frei.';
+
+  @override
+  String get premium_per_month => '/ Monat';
+
+  @override
+  String get premium_monthly_renewal =>
+      'Verlängert sich monatlich. Jederzeit bei Google Play kündbar.';
+
+  @override
+  String get premium_subscribe => 'Abonnieren';
+
+  @override
+  String get premium_manage_subscription => 'Abo verwalten';
+
+  @override
+  String get premium_manage_unavailable =>
+      'Öffne Google Play, um dein Abo zu verwalten.';
 
   @override
   String get premium_active_label => 'Premium aktiviert';

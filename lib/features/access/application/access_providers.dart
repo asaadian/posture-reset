@@ -1,3 +1,5 @@
+import 'dart:async';
+
 // lib/features/access/application/access_providers.dart
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,12 +23,21 @@ final accessSnapshotProvider = FutureProvider<AccessSnapshot>((ref) async {
   }
 
   final repository = ref.watch(entitlementsRepositoryProvider);
-  final entitlements = await repository.fetchActiveEntitlements(user.id);
+  final snapshot = await repository.fetchActiveEntitlements(user.id);
+  if (!ref.mounted) return snapshot;
 
-  return AccessSnapshot(
-    userId: user.id,
-    entitlements: entitlements,
-  );
+  final expiry = snapshot.coreAccessExpiresAt;
+  if (expiry != null) {
+    const refreshInterval = Duration(minutes: 15);
+    final remaining = expiry.difference(DateTime.now());
+    final timer = Timer(
+      remaining < refreshInterval ? remaining : refreshInterval,
+      ref.invalidateSelf,
+    );
+    ref.onDispose(timer.cancel);
+  }
+
+  return snapshot;
 });
 
 final hasCoreAccessProvider = Provider<bool>((ref) {

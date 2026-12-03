@@ -5705,8 +5705,38 @@ abstract class AppLocalizations {
   /// No description provided for @premium_hero_subtitle.
   ///
   /// In en, this message translates to:
-  /// **'One payment. More ways to feel better at your desk.'**
+  /// **'Unlock every session and guided program.'**
   String get premium_hero_subtitle;
+
+  /// No description provided for @premium_per_month.
+  ///
+  /// In en, this message translates to:
+  /// **'/ month'**
+  String get premium_per_month;
+
+  /// No description provided for @premium_monthly_renewal.
+  ///
+  /// In en, this message translates to:
+  /// **'Renews monthly. Cancel anytime in Google Play.'**
+  String get premium_monthly_renewal;
+
+  /// No description provided for @premium_subscribe.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribe'**
+  String get premium_subscribe;
+
+  /// No description provided for @premium_manage_subscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage subscription'**
+  String get premium_manage_subscription;
+
+  /// No description provided for @premium_manage_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Google Play to manage your subscription.'**
+  String get premium_manage_unavailable;
 
   /// No description provided for @premium_active_label.
   ///

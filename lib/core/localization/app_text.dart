@@ -1067,6 +1067,16 @@ class _GeneratedAppTextReader extends AppTextReader {
         return _t.profile_avatar_updated;
       case 'profile_edit_error':
         return _t.profile_edit_error;
+      case 'premium_per_month':
+        return _t.premium_per_month;
+      case 'premium_monthly_renewal':
+        return _t.premium_monthly_renewal;
+      case 'premium_subscribe':
+        return _t.premium_subscribe;
+      case 'premium_manage_subscription':
+        return _t.premium_manage_subscription;
+      case 'premium_manage_unavailable':
+        return _t.premium_manage_unavailable;
       case 'premium_plan_monthly':
         return _t.premium_plan_monthly;
       case 'premium_plan_coming_soon':

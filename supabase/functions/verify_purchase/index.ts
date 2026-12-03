@@ -1,10 +1,12 @@
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { monthlyProductId, syncMonthlySubscription } from './monthly.ts';
 
 type VerifyPurchaseRequest = {
   platform: 'android';
   productId: string;
   purchaseToken: string;
+  refreshMonthly?: boolean;
 };
 
 type GoogleProductPurchase = {
@@ -119,6 +121,24 @@ Deno.serve(async (req) => {
       );
     }
 
+    if (body.refreshMonthly === true) {
+      const { data: subscriptions, error } = await serviceClient
+        .from('google_play_subscriptions').select('purchase_token')
+        .eq('user_id', user.id)
+        .or(`active.eq.true,expires_at.gt.${new Date(Date.now() - 60 * 86400000).toISOString()}`);
+      if (error) throw error;
+      if (subscriptions.length > 0) {
+        const accessToken = await getGoogleAccessToken();
+        for (const subscription of subscriptions) {
+          await syncMonthlySubscription({
+            client: serviceClient, packageName: googlePackageName, accessToken,
+            userId: user.id, purchaseToken: subscription.purchase_token,
+          });
+        }
+      }
+      return jsonResponse({ ok: true }, 200);
+    }
+
     const productId = cleanString(body.productId);
     const purchaseToken = cleanString(body.purchaseToken);
 
@@ -130,6 +150,18 @@ Deno.serve(async (req) => {
         },
         400,
       );
+    }
+
+    if (productId === monthlyProductId) {
+      const result = await syncMonthlySubscription({
+        client: serviceClient, packageName: googlePackageName,
+        accessToken: await getGoogleAccessToken(), userId: user.id, purchaseToken,
+      });
+      return result.ok
+        ? jsonResponse({ ok: true, entitlement: {
+          entitlement_key: 'core_access', status: 'active', expires_at: result.expiresAt,
+        } }, 200)
+        : jsonResponse({ ok: false, error: result.error }, result.status);
     }
 
     if (productId !== coreProductId) {

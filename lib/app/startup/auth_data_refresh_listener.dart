@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../features/insights/domain/insights_snapshot.dart';
 import '../../features/access/application/access_providers.dart';
 import '../../features/auth/application/auth_providers.dart';
@@ -10,16 +11,36 @@ import '../../features/profile/application/profile_providers.dart';
 import '../../features/programs/application/recovery_program_providers.dart';
 import '../../features/sessions/application/sessions_providers.dart';
 
-class AuthDataRefreshListener extends ConsumerWidget {
-  const AuthDataRefreshListener({
-    super.key,
-    required this.child,
-  });
+class AuthDataRefreshListener extends ConsumerStatefulWidget {
+  const AuthDataRefreshListener({super.key, required this.child});
 
   final Widget child;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AuthDataRefreshListener> createState() =>
+      _AuthDataRefreshListenerState();
+}
+
+class _AuthDataRefreshListenerState
+    extends ConsumerState<AuthDataRefreshListener> {
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onResume: () => ref.invalidate(accessSnapshotProvider),
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     ref.listen(currentUserProvider, (previous, next) {
       final previousUserId = previous?.id;
       final nextUserId = next?.id;
@@ -31,7 +52,7 @@ class AuthDataRefreshListener extends ConsumerWidget {
       _invalidateUserScopedData(ref);
     });
 
-    return child;
+    return widget.child;
   }
 
   void _invalidateUserScopedData(WidgetRef ref) {

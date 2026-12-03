@@ -3,5 +3,5 @@
 import 'access_models.dart';
 
 abstract class EntitlementsRepository {
-  Future<Set<Entitlement>> fetchActiveEntitlements(String userId);
+  Future<AccessSnapshot> fetchActiveEntitlements(String userId);
 }

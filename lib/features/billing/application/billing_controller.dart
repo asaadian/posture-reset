@@ -1,6 +1,9 @@
 // lib/features/billing/application/billing_controller.dart
 
 import 'dart:async';
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,6 +13,7 @@ import '../../../core/analytics/analytics_event.dart';
 import '../../../core/config/app_env.dart';
 import '../../../core/analytics/analytics_providers.dart';
 import '../../access/application/access_providers.dart';
+import '../../auth/application/auth_providers.dart';
 import '../domain/billing_models.dart';
 import '../domain/billing_repository.dart';
 import '../domain/purchase_verification_repository.dart';
@@ -21,8 +25,8 @@ class BillingController extends ChangeNotifier {
     required this.productIds,
     required BillingRepository billingRepository,
     required PurchaseVerificationRepository verificationRepository,
-  })  : _billingRepository = billingRepository,
-        _verificationRepository = verificationRepository {
+  }) : _billingRepository = billingRepository,
+       _verificationRepository = verificationRepository {
     _purchaseSubscription = _billingRepository.purchaseUpdates.listen(
       _handlePurchaseUpdates,
       onError: _handlePurchaseStreamError,
@@ -44,7 +48,7 @@ class BillingController extends ChangeNotifier {
   DateTime? _lastPurchaseStartedAt;
 
   final Set<String> _verificationsInFlight = {};
-  final Set<String> _verifiedPurchases = {};
+  final Set<String> _verifiedLifetimePurchases = {};
 
   BillingState get state => _state;
 
@@ -95,19 +99,19 @@ class BillingController extends ChangeNotifier {
 
       _setState(
         _state.copyWith(
-          status: selectedProduct == null
+          status: products.isEmpty
               ? BillingPurchaseStatus.productUnavailable
               : BillingPurchaseStatus.idle,
           isStoreAvailable: true,
           products: products,
           selectedProduct: selectedProduct,
-          failure: selectedProduct == null
+          failure: products.isEmpty
               ? const BillingFailure(
                   code: 'product_unavailable',
                   message: 'Core Access product is not available.',
                 )
               : null,
-          clearFailure: selectedProduct != null,
+          clearFailure: products.isNotEmpty,
         ),
       );
     } catch (error, stackTrace) {
@@ -136,12 +140,16 @@ class BillingController extends ChangeNotifier {
     }
 
     final requestedId = productId ?? AppEnv.coreAccessProductId;
+    final userId = ref.read(currentUserProvider)?.id;
+    if (userId == null || !productIds.contains(requestedId)) return;
+
     BillingProductDetails? findProduct() {
       for (final item in _state.products) {
         if (item.id == requestedId) return item;
       }
       return null;
     }
+
     var product = findProduct();
     if (product == null) {
       await loadProducts();
@@ -150,11 +158,11 @@ class BillingController extends ChangeNotifier {
 
     if (product == null) {
       _track(
-        const AnalyticsEvent(
+        AnalyticsEvent(
           eventName: AnalyticsEvents.purchaseFailed,
-          sourceSurface: AnalyticsSurfaces.premium,
+          sourceSurface: sourceSurface,
           entitlementKey: 'core_access',
-          productId: 'core_access_lifetime',
+          productId: requestedId,
           resultCode: 'product_unavailable',
         ),
       );
@@ -162,7 +170,8 @@ class BillingController extends ChangeNotifier {
     }
 
     final now = DateTime.now().toUtc();
-    final recentlyStarted = _activePurchaseProductId == product.id &&
+    final recentlyStarted =
+        _activePurchaseProductId == product.id &&
         _lastPurchaseStartedAt != null &&
         now.difference(_lastPurchaseStartedAt!).inSeconds < 12;
 
@@ -187,14 +196,15 @@ class BillingController extends ChangeNotifier {
           sourceSurface: sourceSurface,
           entitlementKey: 'core_access',
           productId: product.id,
-          metadata: {
-            'store_available': _state.isStoreAvailable,
-          },
+          metadata: {'store_available': _state.isStoreAvailable},
         ),
       );
 
       await _billingRepository.buyNonConsumable(
         productId: product.id,
+        applicationUserName: product.id == AppEnv.monthlyAccessProductId
+            ? sha256.convert(utf8.encode(userId)).toString()
+            : null,
       );
     } catch (error, stackTrace) {
       debugPrint('BillingController.purchaseCoreAccess failed: $error');
@@ -276,9 +286,7 @@ class BillingController extends ChangeNotifier {
     }
   }
 
-  Future<void> _handlePurchaseUpdates(
-    List<PurchaseDetails> purchases,
-  ) async {
+  Future<void> _handlePurchaseUpdates(List<PurchaseDetails> purchases) async {
     for (final purchase in purchases) {
       if (!productIds.contains(purchase.productID)) {
         continue;
@@ -351,10 +359,12 @@ class BillingController extends ChangeNotifier {
   }
 
   Future<void> _verifyAndGrant(PurchaseDetails purchase) async {
-    final verificationKey = _purchaseVerificationKey(purchase);
+    final userId = ref.read(currentUserProvider)?.id;
+    if (userId == null) return;
+    final verificationKey = '$userId:${_purchaseVerificationKey(purchase)}';
 
     if (_verificationsInFlight.contains(verificationKey) ||
-        _verifiedPurchases.contains(verificationKey)) {
+        _verifiedLifetimePurchases.contains(verificationKey)) {
       return;
     }
 
@@ -406,7 +416,9 @@ class BillingController extends ChangeNotifier {
 
       ref.invalidate(accessSnapshotProvider);
 
-      _verifiedPurchases.add(verificationKey);
+      if (purchase.productID == AppEnv.coreAccessProductId) {
+        _verifiedLifetimePurchases.add(verificationKey);
+      }
       _verificationsInFlight.remove(verificationKey);
       _clearActivePurchase();
 

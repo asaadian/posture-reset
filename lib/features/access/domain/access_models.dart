@@ -105,10 +105,10 @@ enum LockedFeature {
 
 class AccessDecision {
   const AccessDecision.allowed()
-      : allowed = true,
-        requiredEntitlement = null,
-        requiredTier = AccessTier.free,
-        lockedFeature = null;
+    : allowed = true,
+      requiredEntitlement = null,
+      requiredTier = AccessTier.free,
+      lockedFeature = null;
 
   const AccessDecision.locked({
     required this.requiredEntitlement,
@@ -126,14 +126,22 @@ class AccessSnapshot {
   const AccessSnapshot({
     required this.userId,
     required this.entitlements,
+    this.coreAccessExpiresAt,
   });
 
   final String? userId;
   final Set<Entitlement> entitlements;
+  final DateTime? coreAccessExpiresAt;
 
   bool get isAuthenticated => userId != null;
 
   bool hasEntitlement(Entitlement entitlement) {
+    final expiry = coreAccessExpiresAt;
+    if (entitlement == Entitlement.coreAccess &&
+        expiry != null &&
+        !expiry.isAfter(DateTime.now())) {
+      return false;
+    }
     return entitlements.contains(entitlement);
   }
 
@@ -144,13 +152,11 @@ class AccessSnapshot {
     entitlements: <Entitlement>{},
   );
 
-  AccessSnapshot copyWith({
-    String? userId,
-    Set<Entitlement>? entitlements,
-  }) {
+  AccessSnapshot copyWith({String? userId, Set<Entitlement>? entitlements}) {
     return AccessSnapshot(
       userId: userId ?? this.userId,
       entitlements: entitlements ?? this.entitlements,
+      coreAccessExpiresAt: coreAccessExpiresAt,
     );
   }
 }

@@ -17,6 +17,7 @@ abstract class BillingRepository {
 
   Future<void> buyNonConsumable({
     required String productId,
+    String? applicationUserName,
   });
 
   Future<void> restorePurchases();

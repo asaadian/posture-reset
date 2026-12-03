@@ -6,198 +6,200 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/analytics/analytics_event.dart';
 import '../../../../core/analytics/analytics_providers.dart';
 import '../../../../core/localization/app_text.dart';
+import '../../../../core/config/app_env.dart';
 import '../../../access/application/access_providers.dart';
 import '../../../access/domain/access_models.dart';
-import '../../../billing/application/billing_controller.dart';
 import '../../../billing/application/billing_providers.dart';
 import '../../../billing/application/billing_state.dart';
 import '../../../billing/domain/billing_models.dart';
 
 DateTime? _lastPremiumPaywallViewedTrackedAt;
 
-class PremiumPage extends ConsumerStatefulWidget {
+class PremiumPage extends ConsumerWidget {
   const PremiumPage({super.key});
 
   @override
-  ConsumerState<PremiumPage> createState() => _PremiumPageState();
-}
-
-class _PremiumPageState extends ConsumerState<PremiumPage> {
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      unawaited(ref.read(billingControllerProvider).loadProducts());
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = AppText.of(context);
     final accessAsync = ref.watch(accessSnapshotProvider);
     final billingController = ref.watch(billingControllerProvider);
     final billingState = billingController.state;
 
-    ref.listen<BillingController>(billingControllerProvider, (previous, next) {
-      final previousStatus = previous?.state.status;
-      final nextState = next.state;
+    ref.listen(
+      billingControllerProvider.select((controller) => controller.state.status),
+      (previous, next) {
+        final nextState = ref.read(billingControllerProvider).state;
 
-      if (previousStatus == nextState.status) return;
-
-      if (nextState.status == BillingPurchaseStatus.purchased ||
-          nextState.status == BillingPurchaseStatus.restored) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              t.get(
-                nextState.status == BillingPurchaseStatus.restored
-                    ? 'premium_restore_success'
-                    : 'premium_purchase_success',
-                fallback: nextState.status == BillingPurchaseStatus.restored
-                    ? 'Core Access restored successfully.'
-                    : 'Core Access unlocked successfully.',
+        if (nextState.status == BillingPurchaseStatus.purchased ||
+            nextState.status == BillingPurchaseStatus.restored) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                t.get(
+                  nextState.status == BillingPurchaseStatus.restored
+                      ? 'premium_restore_success'
+                      : 'premium_purchase_success',
+                  fallback: nextState.status == BillingPurchaseStatus.restored
+                      ? 'Core Access restored successfully.'
+                      : 'Core Access unlocked successfully.',
+                ),
               ),
             ),
-          ),
-        );
-      }
+          );
+        }
 
-      if (nextState.status == BillingPurchaseStatus.cancelled) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              t.get(
-                'premium_purchase_cancelled',
-                fallback: 'Purchase was cancelled.',
+        if (nextState.status == BillingPurchaseStatus.cancelled) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                t.get(
+                  'premium_purchase_cancelled',
+                  fallback: 'Purchase was cancelled.',
+                ),
               ),
             ),
-          ),
-        );
-      }
+          );
+        }
 
-      if (nextState.status == BillingPurchaseStatus.failed) {
-        final failureCode = nextState.failure?.code;
+        if (nextState.status == BillingPurchaseStatus.failed) {
+          final failureCode = nextState.failure?.code;
 
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              failureCode == 'restore_no_purchase_found'
-                  ? t.get(
-                      'premium_restore_no_purchase_found',
-                      fallback:
-                          'No previous Core Access purchase was found for this Google Play account.',
-                    )
-                  : t.get(
-                      'premium_purchase_failed',
-                      fallback:
-                          'Purchase could not be completed. Please try again.',
-                    ),
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                failureCode == 'restore_no_purchase_found'
+                    ? t.get(
+                        'premium_restore_no_purchase_found',
+                        fallback:
+                            'No previous Core Access purchase was found for this Google Play account.',
+                      )
+                    : t.get(
+                        'premium_purchase_failed',
+                        fallback:
+                            'Purchase could not be completed. Please try again.',
+                      ),
+              ),
             ),
-          ),
-        );
-      }
-    });
+          );
+        }
+      },
+    );
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
+      value: SystemUiOverlayStyle.light.copyWith(
+        statusBarColor: Colors.transparent,
+      ),
       child: Scaffold(
-        body: Builder(builder: (context) {
-        final accessSnapshot = accessAsync.maybeWhen(
-          data: (value) => value,
-          orElse: () => AccessSnapshot.guest,
-        );
+        body: Builder(
+          builder: (context) {
+            final accessSnapshot = accessAsync.maybeWhen(
+              data: (value) => value,
+              orElse: () => AccessSnapshot.guest,
+            );
 
-        final hasCoreAccess = accessSnapshot.hasCoreAccess;
-        final isSignedIn = accessSnapshot.isAuthenticated;
-        final isBusy = accessAsync.isLoading || billingState.isBusy;
+            final hasCoreAccess = accessSnapshot.hasCoreAccess;
+            final isSignedIn = accessSnapshot.isAuthenticated;
+            final isBusy = accessAsync.isLoading || billingState.isBusy;
 
-        Future<void> handleUnlock() async {
-          unawaited(
-            ref.read(analyticsServiceProvider).track(
-                  const AnalyticsEvent(
-                    eventName: AnalyticsEvents.unlockTapped,
-                    sourceSurface: AnalyticsSurfaces.premium,
-                    featureKey: 'core_access_paywall',
-                    entitlementKey: 'core_access',
-                    productId: 'core_access_lifetime',
-                  ),
+            Future<void> handleUnlock(String productId) async {
+              unawaited(
+                ref
+                    .read(analyticsServiceProvider)
+                    .track(
+                      AnalyticsEvent(
+                        eventName: AnalyticsEvents.unlockTapped,
+                        sourceSurface: AnalyticsSurfaces.premium,
+                        featureKey: 'core_access_paywall',
+                        entitlementKey: 'core_access',
+                        productId: productId,
+                      ),
+                    ),
+              );
+
+              if (!isSignedIn) {
+                final redirect = Uri.encodeComponent('/app/profile/premium');
+                context.push('/auth?mode=signin&redirect=$redirect');
+                return;
+              }
+
+              await billingController.purchaseCoreAccess(
+                productId: productId,
+                sourceSurface: AnalyticsSurfaces.premium,
+              );
+            }
+
+            Future<void> handleRestore() async {
+              unawaited(
+                ref
+                    .read(analyticsServiceProvider)
+                    .track(
+                      const AnalyticsEvent(
+                        eventName: AnalyticsEvents.restoreTapped,
+                        sourceSurface: AnalyticsSurfaces.premium,
+                        featureKey: 'core_access_paywall',
+                        entitlementKey: 'core_access',
+                        productId: 'core_access_lifetime',
+                      ),
+                    ),
+              );
+
+              if (!isSignedIn) {
+                final redirect = Uri.encodeComponent('/app/profile/premium');
+                context.push('/auth?mode=signin&redirect=$redirect');
+                return;
+              }
+
+              await billingController.restorePurchases(
+                sourceSurface: AnalyticsSurfaces.premium,
+              );
+            }
+
+            return RefreshIndicator(
+              onRefresh: () async {
+                ref.invalidate(accessSnapshotProvider);
+                await billingController.loadProducts();
+              },
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: EdgeInsets.only(
+                  bottom: MediaQuery.viewPaddingOf(context).bottom + 8,
                 ),
-          );
-
-          if (!isSignedIn) {
-            final redirect = Uri.encodeComponent('/app/profile/premium');
-            context.push('/auth?mode=signin&redirect=$redirect');
-            return;
-          }
-
-          await billingController.purchaseCoreAccess(
-            sourceSurface: AnalyticsSurfaces.premium,
-          );
-        }
-
-        Future<void> handleRestore() async {
-          unawaited(
-            ref.read(analyticsServiceProvider).track(
-                  const AnalyticsEvent(
-                    eventName: AnalyticsEvents.restoreTapped,
-                    sourceSurface: AnalyticsSurfaces.premium,
-                    featureKey: 'core_access_paywall',
-                    entitlementKey: 'core_access',
-                    productId: 'core_access_lifetime',
+                children: [
+                  const _PaywallViewedTracker(),
+                  _PremiumHeroCard(
+                    hasCoreAccess: hasCoreAccess,
+                    isBusy: isBusy,
                   ),
-                ),
-          );
-
-          if (!isSignedIn) {
-            final redirect = Uri.encodeComponent('/app/profile/premium');
-            context.push('/auth?mode=signin&redirect=$redirect');
-            return;
-          }
-
-          await billingController.restorePurchases(
-            sourceSurface: AnalyticsSurfaces.premium,
-          );
-        }
-
-        return RefreshIndicator(
-          onRefresh: () async {
-            ref.invalidate(accessSnapshotProvider);
-            await billingController.loadProducts();
+                  const SizedBox(height: 8),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: _PremiumPurchaseCard(
+                      hasCoreAccess: hasCoreAccess,
+                      isSignedIn: isSignedIn,
+                      isBusy: isBusy,
+                      billingState: billingState,
+                      onUnlockPressed: () =>
+                          handleUnlock(AppEnv.coreAccessProductId),
+                      onSubscribePressed: () =>
+                          handleUnlock(AppEnv.monthlyAccessProductId),
+                      onRestorePressed: handleRestore,
+                    ),
+                  ),
+                  if (AppEnv.monthlyAccessEnabled) const _SubscriptionLinks(),
+                  if (billingState.failure != null) ...[
+                    const SizedBox(height: 8),
+                    _BillingFailureBanner(failure: billingState.failure!),
+                  ],
+                ],
+              ),
+            );
           },
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.only(bottom: MediaQuery.viewPaddingOf(context).bottom + 8),
-            children: [
-              const _PaywallViewedTracker(),
-              _PremiumHeroCard(
-                hasCoreAccess: hasCoreAccess,
-                isBusy: isBusy,
-              ),
-              const SizedBox(height: 8),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: _PremiumPurchaseCard(
-                hasCoreAccess: hasCoreAccess,
-                isSignedIn: isSignedIn,
-                isBusy: isBusy,
-                billingState: billingState,
-                onUnlockPressed: handleUnlock,
-                onRestorePressed: handleRestore,
-                ),
-              ),
-              if (billingState.failure != null) ...[
-                const SizedBox(height: 8),
-                _BillingFailureBanner(failure: billingState.failure!),
-              ],
-            ],
-          ),
-        );
-      }),
+        ),
       ),
     );
   }
@@ -235,7 +237,9 @@ class _PaywallViewedTrackerState extends ConsumerState<_PaywallViewedTracker> {
       _lastPremiumPaywallViewedTrackedAt = now;
 
       unawaited(
-        ref.read(analyticsServiceProvider).track(
+        ref
+            .read(analyticsServiceProvider)
+            .track(
               const AnalyticsEvent(
                 eventName: AnalyticsEvents.paywallViewed,
                 sourceSurface: AnalyticsSurfaces.premium,
@@ -267,31 +271,104 @@ class _PremiumHeroCard extends StatelessWidget {
       child: Stack(
         children: [
           Positioned.fill(
-            child: Image.asset('assets/images/premium.png',
-              fit: BoxFit.cover, alignment: Alignment.topCenter,
-              errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF123D36))),
+            child: Image.asset(
+              'assets/images/premium.png',
+              fit: BoxFit.cover,
+              alignment: Alignment.topCenter,
+              errorBuilder: (_, __, ___) =>
+                  const ColoredBox(color: Color(0xFF123D36)),
+            ),
           ),
-          Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
-            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
-              colors: [Colors.transparent, const Color(0xFF082D29).withValues(alpha: 0.96)],
-              stops: const [0.35, 1]),
-          ))),
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Colors.transparent,
+                    const Color(0xFF082D29).withValues(alpha: 0.96),
+                  ],
+                  stops: const [0.35, 1],
+                ),
+              ),
+            ),
+          ),
           Padding(
-            padding: EdgeInsets.fromLTRB(16, MediaQuery.viewPaddingOf(context).top + 155, 16, 14),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(hasCoreAccess
-                ? AppText.get(context, key: 'premium_is_active', fallback: 'Premium is active')
-                : 'Desk Workout Premium',
-                style: theme.textTheme.headlineSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w900)),
-              const SizedBox(height: 6),
-              Text(hasCoreAccess
-                ? AppText.get(context, key: 'premium_toolkit_ready', fallback: 'Your complete recovery toolkit is ready.')
-                : AppText.get(context, key: 'premium_hero_subtitle', fallback: 'One payment. More ways to feel better at your desk.'),
-                style: theme.textTheme.bodyMedium?.copyWith(color: const Color(0xFFE0F5EC))),
-            ]),
+            padding: EdgeInsets.fromLTRB(
+              16,
+              MediaQuery.viewPaddingOf(context).top + 155,
+              16,
+              14,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  hasCoreAccess
+                      ? AppText.get(
+                          context,
+                          key: 'premium_is_active',
+                          fallback: 'Premium is active',
+                        )
+                      : 'Desk Workout Premium',
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  hasCoreAccess
+                      ? AppText.get(
+                          context,
+                          key: 'premium_toolkit_ready',
+                          fallback: 'Your complete recovery toolkit is ready.',
+                        )
+                      : AppText.get(
+                          context,
+                          key: 'premium_hero_subtitle',
+                          fallback: 'Unlock every session and guided program.',
+                        ),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: const Color(0xFFE0F5EC),
+                  ),
+                ),
+              ],
+            ),
           ),
-          Positioned(top: MediaQuery.viewPaddingOf(context).top + 6, left: 12, child: Material(color: const Color(0xB309302A), shape: const CircleBorder(), child: IconButton(tooltip: MaterialLocalizations.of(context).closeButtonTooltip, onPressed: () { if (context.canPop()) { context.pop(); } else { context.goNamed('dashboard'); } }, icon: const Icon(Icons.close_rounded, color: Colors.white)))),
-          if (isBusy) Positioned(top: MediaQuery.viewPaddingOf(context).top + 14, right: 14, child: const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))),
+          Positioned(
+            top: MediaQuery.viewPaddingOf(context).top + 6,
+            left: 12,
+            child: Material(
+              color: const Color(0xB309302A),
+              shape: const CircleBorder(),
+              child: IconButton(
+                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                onPressed: () {
+                  if (context.canPop()) {
+                    context.pop();
+                  } else {
+                    context.goNamed('dashboard');
+                  }
+                },
+                icon: const Icon(Icons.close_rounded, color: Colors.white),
+              ),
+            ),
+          ),
+          if (isBusy)
+            Positioned(
+              top: MediaQuery.viewPaddingOf(context).top + 14,
+              right: 14,
+              child: const SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: Colors.white,
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -317,28 +394,132 @@ class _PlanWaveClipper extends CustomClipper<Path> {
       ..quadraticBezierTo(0, h, 0, h - 26)
       ..close();
   }
+
   @override
   bool shouldReclip(covariant _PlanWaveClipper oldClipper) => false;
 }
 
-class _MonthlyPreview extends StatelessWidget {
-  const _MonthlyPreview();
+class _MonthlyPlanCard extends StatelessWidget {
+  const _MonthlyPlanCard({
+    required this.product,
+    required this.isBusy,
+    required this.onPressed,
+  });
+
+  final BillingProductDetails? product;
+  final bool isBusy;
+  final VoidCallback onPressed;
+
   @override
   Widget build(BuildContext context) {
+    final t = AppText.of(context);
+    const foreground = Color(0xFF103C31);
+    final price = product?.price;
+    final priceLabel = price == null
+        ? t.get(
+            isBusy ? 'premium_loading_products' : 'premium_product_unavailable',
+            fallback: isBusy ? 'Loading price…' : 'Premium unavailable',
+          )
+        : '$price ${t.get('premium_per_month', fallback: '/ month')}';
+
     return ClipPath(
       clipper: const _PlanWaveClipper(),
       child: Container(
-        color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFFBCEBCB) : const Color(0xFFD8E1ED),
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 38),
-        child: Row(children: [
-          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(AppText.get(context, key: 'premium_plan_monthly', fallback: 'Monthly'), style: const TextStyle(color: Color(0xFF103C31), fontSize: 17, fontWeight: FontWeight.w900)),
-            const SizedBox(height: 4),
-            Text(AppText.get(context, key: 'premium_plan_coming_soon', fallback: 'Coming soon'), style: const TextStyle(color: Color(0xFF245E48), fontWeight: FontWeight.w700)),
-          ])),
-          const Icon(Icons.lock_clock_outlined, color: Color(0xFF245E48), size: 22),
-        ]),
+        color: Theme.of(context).brightness == Brightness.dark
+            ? const Color(0xFFBCEBCB)
+            : const Color(0xFFD8E1ED),
+        padding: const EdgeInsets.fromLTRB(16, 18, 16, 45),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              t.get('premium_plan_monthly', fallback: 'Monthly'),
+              style: const TextStyle(
+                color: foreground,
+                fontSize: 17,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+            Text(
+              priceLabel,
+              style: const TextStyle(
+                color: foreground,
+                fontSize: 22,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+            Text(
+              t.get(
+                'premium_monthly_renewal',
+                fallback: 'Renews monthly. Cancel anytime in Google Play.',
+              ),
+              style: const TextStyle(color: foreground),
+            ),
+            const SizedBox(height: 7),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: foreground,
+                foregroundColor: Colors.white,
+              ),
+              onPressed: isBusy || price == null ? null : onPressed,
+              child: Text(t.get('premium_subscribe', fallback: 'Subscribe')),
+            ),
+          ],
+        ),
       ),
+    );
+  }
+}
+
+class _SubscriptionLinks extends StatelessWidget {
+  const _SubscriptionLinks();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppText.of(context);
+    return Wrap(
+      alignment: WrapAlignment.center,
+      children: [
+        TextButton(
+          onPressed: () => context.pushNamed('legal-terms'),
+          child: Text(t.get('settings_terms_title', fallback: 'Terms of Use')),
+        ),
+        TextButton(
+          onPressed: () => context.pushNamed('legal-privacy'),
+          child: Text(
+            t.get('settings_privacy_policy_title', fallback: 'Privacy Policy'),
+          ),
+        ),
+        TextButton(
+          onPressed: () async {
+            final opened = await launchUrl(
+              Uri.https('play.google.com', '/store/account/subscriptions', {
+                'sku': AppEnv.monthlyAccessProductId,
+                'package': AppEnv.androidPackageName,
+              }),
+              mode: LaunchMode.externalApplication,
+            );
+            if (!opened && context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    t.get(
+                      'premium_manage_unavailable',
+                      fallback: 'Open Google Play to manage your subscription.',
+                    ),
+                  ),
+                ),
+              );
+            }
+          },
+          child: Text(
+            t.get(
+              'premium_manage_subscription',
+              fallback: 'Manage subscription',
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -350,6 +531,7 @@ class _PremiumPurchaseCard extends StatelessWidget {
     required this.isBusy,
     required this.billingState,
     required this.onUnlockPressed,
+    required this.onSubscribePressed,
     required this.onRestorePressed,
   });
 
@@ -358,6 +540,7 @@ class _PremiumPurchaseCard extends StatelessWidget {
   final bool isBusy;
   final BillingState billingState;
   final VoidCallback onUnlockPressed;
+  final VoidCallback onSubscribePressed;
   final VoidCallback onRestorePressed;
 
   @override
@@ -367,17 +550,41 @@ class _PremiumPurchaseCard extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
 
     final benefits = [
-      AppText.get(context, key: 'premium_benefit_sessions', fallback: 'Every recovery session'),
-      AppText.get(context, key: 'premium_benefit_programs', fallback: 'All guided programs'),
-      AppText.get(context, key: 'premium_benefit_quick_fix', fallback: 'Full Quick Fix recommendations'),
-      AppText.get(context, key: 'premium_benefit_insights', fallback: 'Insights, history and saved sessions'),
+      AppText.get(
+        context,
+        key: 'premium_benefit_sessions',
+        fallback: 'Every recovery session',
+      ),
+      AppText.get(
+        context,
+        key: 'premium_benefit_programs',
+        fallback: 'All guided programs',
+      ),
+      AppText.get(
+        context,
+        key: 'premium_benefit_quick_fix',
+        fallback: 'Full Quick Fix recommendations',
+      ),
+      AppText.get(
+        context,
+        key: 'premium_benefit_insights',
+        fallback: 'Insights, history and saved sessions',
+      ),
     ];
     final product = billingState.selectedProduct;
+    final showMonthly = AppEnv.monthlyAccessEnabled && !hasCoreAccess;
+    final monthlyProduct = billingState.products
+        .where((product) => product.id == AppEnv.monthlyAccessProductId)
+        .firstOrNull;
     const campaign = bool.fromEnvironment('DESK_LAUNCH_OFFER_ENABLED');
-    final showDiscount = campaign && !hasCoreAccess &&
-        product != null && product.currencyCode == 'EUR' &&
+    final showDiscount =
+        campaign &&
+        !hasCoreAccess &&
+        product != null &&
+        product.currencyCode == 'EUR' &&
         (product.rawPrice - 24.99).abs() < 0.001;
-    final price = billingState.selectedProduct?.price ??
+    final price =
+        billingState.selectedProduct?.price ??
         t.get(
           'premium_product_price_unavailable',
           fallback: 'Checking Google Play price...',
@@ -386,75 +593,120 @@ class _PremiumPurchaseCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (!hasCoreAccess) const _MonthlyPreview(),
+        if (showMonthly)
+          _MonthlyPlanCard(
+            product: monthlyProduct,
+            isBusy: isBusy,
+            onPressed: onSubscribePressed,
+          ),
         Transform.translate(
-          offset: Offset(0, hasCoreAccess ? 0 : -34),
+          offset: Offset(0, showMonthly ? -34 : 0),
           child: ClipPath(
             clipper: const _PlanWaveClipper(),
             child: Theme(
-              data: isDark ? theme : ThemeData.dark().copyWith(colorScheme: const ColorScheme.dark(primary: Color(0xFFA8DFCF), onSurface: Color(0xFFF5FAFC), onSurfaceVariant: Color(0xFFCADCE5), outline: Color(0xFF7892A2))),
+              data: isDark
+                  ? theme
+                  : ThemeData.dark().copyWith(
+                      colorScheme: const ColorScheme.dark(
+                        primary: Color(0xFFA8DFCF),
+                        onSurface: Color(0xFFF5FAFC),
+                        onSurfaceVariant: Color(0xFFCADCE5),
+                        outline: Color(0xFF7892A2),
+                      ),
+                    ),
               child: Container(
-              padding: const EdgeInsets.fromLTRB(14, 26, 14, 12),
-              color: isDark ? const Color(0xFF102E2A) : const Color(0xFF223B50),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _PurchaseHeader(
-            hasCoreAccess: hasCoreAccess,
-            price: price,
-            showDiscount: showDiscount,
-          ),
-          const SizedBox(height: 8),
-          LayoutBuilder(builder: (context, constraints) {
-            final tileWidth = (constraints.maxWidth - 8) / 2;
-            return Wrap(
-              spacing: 8,
-              runSpacing: 6,
-              children: benefits.asMap().entries.map((entry) => SizedBox(
-                width: tileWidth,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Row(children: [
-                    Icon([Icons.play_circle_outline_rounded, Icons.calendar_month_rounded, Icons.bolt_rounded, Icons.insights_rounded][entry.key],
-                      color: const Color(0xFFA8DFCF), size: 17),
-                    const SizedBox(width: 6),
-                    Expanded(child: Text(entry.value, style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600, color: const Color(0xFFF5FAFC)))),
-                  ]),
+                padding: const EdgeInsets.fromLTRB(14, 26, 14, 12),
+                color: isDark
+                    ? const Color(0xFF102E2A)
+                    : const Color(0xFF223B50),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _PurchaseHeader(
+                      hasCoreAccess: hasCoreAccess,
+                      price: price,
+                      showDiscount: showDiscount,
+                    ),
+                    const SizedBox(height: 8),
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final tileWidth = (constraints.maxWidth - 8) / 2;
+                        return Wrap(
+                          spacing: 8,
+                          runSpacing: 6,
+                          children: benefits
+                              .asMap()
+                              .entries
+                              .map(
+                                (entry) => SizedBox(
+                                  width: tileWidth,
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 4,
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Icon(
+                                          [
+                                            Icons.play_circle_outline_rounded,
+                                            Icons.calendar_month_rounded,
+                                            Icons.bolt_rounded,
+                                            Icons.insights_rounded,
+                                          ][entry.key],
+                                          color: const Color(0xFFA8DFCF),
+                                          size: 17,
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Expanded(
+                                          child: Text(
+                                            entry.value,
+                                            style: theme.textTheme.bodySmall
+                                                ?.copyWith(
+                                                  fontWeight: FontWeight.w600,
+                                                  color: const Color(
+                                                    0xFFF5FAFC,
+                                                  ),
+                                                ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              )
+                              .toList(),
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 10),
+                    _PrimaryPurchaseButton(
+                      hasCoreAccess: hasCoreAccess,
+                      isBusy: isBusy,
+                      billingState: billingState,
+                      onPressed: onUnlockPressed,
+                    ),
+                    const SizedBox(height: 10),
+                    _RestoreButton(isBusy: isBusy, onPressed: onRestorePressed),
+                    if (!isSignedIn && !hasCoreAccess) ...[
+                      const SizedBox(height: 9),
+                      Text(
+                        t.get(
+                          'premium_sign_in_hint',
+                          fallback:
+                              'Sign in first so access can be restored later.',
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: const Color(0xFFCADCE5),
+                          height: 1.25,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
-              )).toList(),
-            );
-          }),
-          const SizedBox(height: 10),
-          _PrimaryPurchaseButton(
-            hasCoreAccess: hasCoreAccess,
-            isBusy: isBusy,
-            billingState: billingState,
-            onPressed: onUnlockPressed,
-          ),
-          const SizedBox(height: 10),
-          _RestoreButton(
-            isBusy: isBusy,
-            onPressed: onRestorePressed,
-          ),
-          if (!isSignedIn && !hasCoreAccess) ...[
-            const SizedBox(height: 9),
-            Text(
-              t.get(
-                'premium_sign_in_hint',
-                fallback: 'Sign in first so access can be restored later.',
               ),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: const Color(0xFFCADCE5),
-                height: 1.25,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-        ],
-      ),
-            ),
             ),
           ),
         ),
@@ -478,73 +730,107 @@ class _PurchaseHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final accent = theme.brightness == Brightness.dark ? const Color(0xFF9FE9CC) : const Color(0xFF075C49);
+    final accent = theme.brightness == Brightness.dark
+        ? const Color(0xFF9FE9CC)
+        : const Color(0xFF075C49);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        _PlanDot(active: hasCoreAccess),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Text(
-            hasCoreAccess ? AppText.get(context, key: 'premium_active_label', fallback: 'Premium active') : AppText.get(context, key: 'premium_lifetime_label', fallback: 'Premium lifetime'),
-
-            style: theme.textTheme.titleLarge?.copyWith(
-              color: colors.onSurface,
-              fontWeight: FontWeight.w900,
-              height: 1.05,
-            ),
-          ),
-        ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(999),
-                color: accent.withValues(alpha: 0.12),
-                border: Border.all(
-                  color: accent.withValues(alpha: 0.20),
+            _PlanDot(active: hasCoreAccess),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                hasCoreAccess
+                    ? AppText.get(
+                        context,
+                        key: 'premium_active_label',
+                        fallback: 'Premium active',
+                      )
+                    : AppText.get(
+                        context,
+                        key: 'premium_lifetime_label',
+                        fallback: 'Premium lifetime',
+                      ),
+
+                style: theme.textTheme.titleLarge?.copyWith(
+                  color: colors.onSurface,
+                  fontWeight: FontWeight.w900,
+                  height: 1.05,
                 ),
               ),
-              child: Text(
-                AppText.get(context, key: 'premium_pay_once', fallback: 'Pay once'),
-                style: theme.textTheme.labelMedium?.copyWith(
+            ),
+          ],
+        ),
+        if (!hasCoreAccess) const SizedBox(height: 8),
+        if (!hasCoreAccess)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(999),
+                  color: accent.withValues(alpha: 0.12),
+                  border: Border.all(color: accent.withValues(alpha: 0.20)),
+                ),
+                child: Text(
+                  AppText.get(
+                    context,
+                    key: 'premium_pay_once',
+                    fallback: 'Pay once',
+                  ),
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: accent,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 7),
+              if (showDiscount)
+                Wrap(
+                  spacing: 12,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      AppText.get(
+                        context,
+                        key: 'premium_previous_price',
+                        fallback: '€30.00',
+                      ),
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: colors.onSurfaceVariant,
+                        decoration: TextDecoration.lineThrough,
+                      ),
+                    ),
+                    Text(
+                      AppText.get(
+                        context,
+                        key: 'premium_discount_17',
+                        fallback: '17% off',
+                      ),
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: accent,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
+                ),
+              Text(
+                price,
+                style: theme.textTheme.displayMedium?.copyWith(
                   color: accent,
                   fontWeight: FontWeight.w900,
+                  letterSpacing: -0.4,
                 ),
               ),
-            ),
-            const SizedBox(height: 7),
-            if (showDiscount)
-              Wrap(
-                spacing: 12,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Text(AppText.get(context, key: 'premium_previous_price', fallback: '€30.00'),
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: colors.onSurfaceVariant, decoration: TextDecoration.lineThrough)),
-                  Text(AppText.get(context, key: 'premium_discount_17', fallback: '17% off'),
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: accent, fontWeight: FontWeight.w800)),
-                ],
-              ),
-            Text(
-              price,
-              style: theme.textTheme.displayMedium?.copyWith(
-                color: accent,
-                fontWeight: FontWeight.w900,
-                letterSpacing: -0.4,
-              ),
-            ),
-          ],
-        ),
+            ],
+          ),
       ],
     );
   }
@@ -560,7 +846,10 @@ String _purchaseButtonLabel(BuildContext context, BillingState state) {
     return t.get('premium_purchase_processing', fallback: 'Processing...');
   }
   if (!state.isStoreAvailable || state.selectedProduct == null) {
-    return t.get('premium_product_unavailable', fallback: 'Premium unavailable');
+    return t.get(
+      'premium_product_unavailable',
+      fallback: 'Premium unavailable',
+    );
   }
   return '${t.get('premium_unlock_label', fallback: 'Unlock Premium')} · ${state.selectedProduct!.price}';
 }
@@ -595,8 +884,16 @@ class _PrimaryPurchaseButton extends StatelessWidget {
       width: double.infinity,
       height: 48,
       child: FilledButton.icon(
-        style: FilledButton.styleFrom(backgroundColor: const Color(0xFF08766B), foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18))),
-        onPressed: hasCoreAccess || isBusy ? null : onPressed,
+        style: FilledButton.styleFrom(
+          backgroundColor: const Color(0xFF08766B),
+          foregroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
+        ),
+        onPressed: hasCoreAccess || !billingState.canPurchase || isBusy
+            ? null
+            : onPressed,
         icon: isBusy
             ? const SizedBox(
                 width: 18,
@@ -624,10 +921,7 @@ class _PrimaryPurchaseButton extends StatelessWidget {
 }
 
 class _RestoreButton extends StatelessWidget {
-  const _RestoreButton({
-    required this.isBusy,
-    required this.onPressed,
-  });
+  const _RestoreButton({required this.isBusy, required this.onPressed});
 
   final bool isBusy;
   final VoidCallback onPressed;
@@ -643,10 +937,7 @@ class _RestoreButton extends StatelessWidget {
         onPressed: isBusy ? null : onPressed,
         icon: const Icon(Icons.restore_rounded),
         label: Text(
-          t.get(
-            'premium_restore_cta',
-            fallback: 'Restore',
-          ),
+          t.get('premium_restore_cta', fallback: 'Restore'),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -731,4 +1022,3 @@ class _PlanDot extends StatelessWidget {
     );
   }
 }
-

@@ -1,5 +1,5 @@
 
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import { monthlyProductId, syncMonthlySubscription } from './monthly.ts';
 
 type VerifyPurchaseRequest = {
@@ -397,7 +397,7 @@ Deno.serve(async (req) => {
 });
 
 async function recordRejectedPurchase(args: {
-  serviceClient: ReturnType<typeof createClient>;
+  serviceClient: SupabaseClient;
   userId: string;
   productId: string;
   purchaseToken: string;
